@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Noctilun</title>
+    <script>
+      (function () {
+        try {
+          var theme = 'light';
+          var rawCfg = localStorage.getItem('noctilun_theme_config');
+          if (rawCfg) {
+            var parsed = JSON.parse(rawCfg);
+            if (parsed && typeof parsed.current === 'string') {
+              theme = parsed.current;
+            }
+          } else {
+            var legacy = localStorage.getItem('noctilun-color-scheme');
+            if (legacy) theme = legacy;
+          }
+
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          var effective = theme;
+          if (effective !== 'light' && effective !== 'dark' && effective !== 'glass') {
+            effective = 'light';
+          }
+          var scheme = (effective === 'dark' || effective === 'glass') ? 'dark' : 'light';
+          if (meta) {
+            meta.setAttribute('content', scheme);
+          }
+          document.documentElement.setAttribute('data-theme', effective);
+          document.documentElement.style.colorScheme = scheme;
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.style.colorScheme = 'light';
+        }
+      })();
+    </script>
+    <script>
+      (function () {
+        window.__NOCTILUN_MOUNTED__ = false;
+        window.__NOCTILUN_EARLY_ERRORS__ = [];
+
+        function showBootErrorCard(title, message, details) {
+          var root = document.body || document.documentElement;
+          if (!root) return;
+          var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+          var box = document.getElementById('fatal-error-box');
+          if (!box) {
+            box = document.createElement('div');
+            box.id = 'fatal-error-box';
+            box.setAttribute('role', 'alert');
+            box.style.cssText =
+              'position:fixed;right:20px;bottom:20px;max-width:min(460px,calc(100vw - 40px));max-height:70vh;z-index:9999999;' +
+              'display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:12px;' +
+              'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;font-size:13px;line-height:1.45;' +
+              'box-shadow:0 16px 40px rgba(0,0,0,0.35);overflow:auto;' +
+              (isLight
+                ? 'background:#ffffff;color:#0c192c;border:1px solid rgba(220,38,38,0.35);'
+                : 'background:#121e30;color:#f0f6fc;border:1px solid rgba(248,113,113,0.4);');
+            root.appendChild(box);
+          }
+
+          box.textContent = '';
+
+          var head = document.createElement('div');
+          head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;';
+
+          var titleEl = document.createElement('strong');
+          titleEl.style.cssText = 'color:#e5484d;font-size:13px;font-weight:600;';
+          titleEl.textContent = title || 'Ошибка запуска';
+          head.appendChild(titleEl);
+
+          var closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.textContent = '✕';
+          closeBtn.title = 'Закрыть';
+          closeBtn.style.cssText =
+            'border:none;background:transparent;color:inherit;opacity:0.65;cursor:pointer;font-size:14px;padding:2px 6px;border-radius:6px;';
+          closeBtn.onclick = function () { box.remove(); };
+          head.appendChild(closeBtn);
+          box.appendChild(head);
+
+          var msgEl = document.createElement('div');
+          msgEl.style.cssText = 'word-break:break-word;user-select:text;opacity:0.9;';
+          msgEl.textContent = message || 'Неизвестная ошибка';
+          box.appendChild(msgEl);
+
+          if (details) {
+            var det = document.createElement('details');
+            var sum = document.createElement('summary');
+            sum.textContent = 'Подробности';
+            sum.style.cssText = 'cursor:pointer;font-size:12px;opacity:0.75;user-select:none;';
+            var pre = document.createElement('pre');
+            pre.style.cssText =
+              'margin:8px 0 0;padding:8px 10px;border-radius:8px;max-height:180px;overflow:auto;' +
+              'font-family:ui-monospace,Consolas,monospace;font-size:11px;white-space:pre-wrap;word-break:break-word;user-select:text;' +
+              (isLight ? 'background:#f4f4f5;color:#525252;' : 'background:rgba(0,0,0,0.35);color:#fca5a5;');
+            pre.textContent = details;
+            det.appendChild(sum);
+            det.appendChild(pre);
+            box.appendChild(det);
+          }
+
+          var actions = document.createElement('div');
+          actions.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:2px;';
+
+          var copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.textContent = 'Скопировать';
+          copyBtn.style.cssText =
+            'padding:5px 10px;border-radius:7px;font-size:12px;cursor:pointer;' +
+            (isLight
+              ? 'background:#f4f4f5;color:#171717;border:1px solid rgba(0,0,0,0.12);'
+              : 'background:rgba(255,255,255,0.08);color:#ededed;border:1px solid rgba(255,255,255,0.12);');
+          copyBtn.onclick = function () {
+            var full = (title ? title + ': ' : '') + (message || '') + (details ? '\n\n' + details : '');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(full).then(function () {
+                copyBtn.textContent = 'Скопировано';
+              }).catch(function () {});
+            }
+          };
+
+          var reloadBtn = document.createElement('button');
+          reloadBtn.type = 'button';
+          reloadBtn.textContent = 'Перезагрузить';
+          reloadBtn.style.cssText =
+            'padding:5px 10px;border-radius:7px;font-size:12px;cursor:pointer;border:none;background:#e5484d;color:#fff;';
+          reloadBtn.onclick = function () { window.location.reload(); };
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(reloadBtn);
+          box.appendChild(actions);
+        }
+
+        window.__NOCTILUN_SHOW_BOOT_ERROR__ = showBootErrorCard;
+
+        function handleEarlyError(title, message, details) {
+          if (typeof window.__NOCTILUN_REPORT_ERROR__ === 'function') {
+            return;
+          }
+          window.__NOCTILUN_EARLY_ERRORS__.push({ title: title, message: message, details: details });
+          if (!window.__NOCTILUN_MOUNTED__) {
+            showBootErrorCard(title, message, details);
+          }
+        }
+
+        window.addEventListener('error', function (event) {
+          if (event.target && event.target !== window) {
+            if (event.target.tagName === 'SCRIPT' && !window.__NOCTILUN_MOUNTED__) {
+              var src = event.target.src || 'unknown script';
+              handleEarlyError('Ошибка загрузки скрипта', 'Не удалось загрузить: ' + src, '');
+            }
+            return;
+          }
+          var msg = event.message || 'Ошибка скрипта';
+          if (msg.indexOf('ResizeObserver') !== -1) return;
+          var loc = event.filename ? event.filename + ':' + event.lineno + ':' + event.colno : '';
+          var stack = event.error && event.error.stack ? event.error.stack : loc;
+          handleEarlyError('Ошибка интерфейса', msg, stack);
+        }, true);
+
+        window.addEventListener('unhandledrejection', function (event) {
+          var reason = event.reason;
+          var msg = (reason && reason.message) ? String(reason.message) : String(reason || 'Необработанная ошибка');
+          var stack = (reason && reason.stack) ? String(reason.stack) : '';
+          handleEarlyError('Ошибка выполнения', msg, stack);
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

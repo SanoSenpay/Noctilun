@@ -1,0 +1,13 @@
+<svg width="1000" height="72" viewBox="0 0 1000 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fbg" x1="0" y1="0" x2="1000" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="50%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#F8FAFC" />
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="72" rx="14" fill="url(#fbg)" stroke="#BAE6FD" stroke-width="1.5" />
+  <text x="500" y="42" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#0369A1">
+    Сделано для комфортной работы на FunPay • Noctilun
+  </text>
+</svg>

@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+    "src-tauri",
+    "crates/foxen-core",
+    "crates/foxen-mcp",
+    "crates/foxen-plugin-host",
+    "crates/foxen-secrets",
+    "crates/funpay-client",
+    "crates/noc-cli",
+]
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.43", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror = "2.0"
+anyhow = "1.0"
+rusqlite = { version = "0.32", features = ["bundled"] }
+keyring = { version = "3.6", features = ["windows-native"] }
+secrecy = { version = "0.10", features = ["serde"] }
+zeroize = { version = "1.8", features = ["derive"] }
+sha2 = "0.10"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "cookies", "rustls-tls", "multipart"] }
+scraper = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

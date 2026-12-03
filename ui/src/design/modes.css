@@ -1,0 +1,42 @@
+/* ==========================================================================
+   Resource optimization for background / idle / lite states
+   ========================================================================== */
+
+/* Lite Mode: reduce heavy background blurs when window is unfocused or obscured */
+[data-ui-mode="lite"] {
+  --bg-sidebar: var(--bg-sidebar-solid);
+}
+
+[data-ui-mode="lite"] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-ui-mode="lite"] .visual-heavy {
+  display: none !important;
+}
+
+[data-ui-mode="lite"] .lite-placeholder {
+  display: block !important;
+}
+
+/* Background / Hidden Mode: Pause continuous GPU/CPU animations (spinners, shimmers, pulse) */
+[data-ui-mode="hidden"] .infinite-anim,
+[data-ui-mode="hidden"] [class*="shimmer"],
+[data-ui-mode="hidden"] [class*="pulse"],
+[data-ui-mode="hidden"] [class*="spinner"] {
+  animation-play-state: paused !important;
+}
+
+[data-ui-mode="hidden"] .route-view {
+  opacity: 1 !important;
+}
+
+/* Keep GPU layer promotion strictly for persistent floating/chrome shells
+   instead of allocating dozens of static button/row layers or isolating .route-view */
+.sidebar,
+.dockbar-container,
+.dockbar {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}

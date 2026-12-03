@@ -1,0 +1,47 @@
+[package]
+name = "noctilun"
+version = "0.1.0"
+description = "Noctilun - Desktop Assistant for FunPay"
+edition = "2021"
+
+[lib]
+name = "noctilun"
+path = "src/lib.rs"
+
+[[bin]]
+name = "noctilun"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "devtools", "image-png", "image-ico"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+window-vibrancy = "0.5"
+
+foxen-core = { path = "../crates/foxen-core" }
+foxen-mcp = { path = "../crates/foxen-mcp" }
+foxen-secrets = { path = "../crates/foxen-secrets" }
+foxen-plugin-host = { path = "../crates/foxen-plugin-host" }
+funpay-client = { path = "../crates/funpay-client" }
+
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+async-trait = "0.1"
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+secrecy = { workspace = true }
+anyhow = { workspace = true }
+reqwest = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+tauri-winrt-notification = "0.8"
+webview2-com = "0.39.1"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com"] }
+

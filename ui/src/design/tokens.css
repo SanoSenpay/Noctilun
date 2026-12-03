@@ -1,0 +1,732 @@
+:root {
+  /* ==========================================================================
+     1. PALETTE: ARCTIC BLUE · APPLE LIGHT RAMP (Default)
+     Clean glacial white & frosted ice-blue surfaces with deep navy ink.
+     ========================================================================== */
+  --raw-bg-sidebar-light: #eaf2fa;   /* Frosted glacial ice sidebar */
+  --raw-bg-window-light: #f4f8fc;    /* Crisp arctic snow-white canvas */
+  --raw-bg-card-light: #ffffff;      /* Pure white elevated cards */
+  --raw-bg-surface-light: #edf4fb;   /* Subtle ice-mist inner containers */
+  --raw-bg-elevated-light: #e2edf8;  /* Raised active items & hover surfaces */
+  --raw-bg-input-light: #eff5fc;     /* Soft arctic input wells */
+
+  /* Text Roles (WCAG 2.1 AA >= 4.5:1) */
+  --raw-text-primary-light: #0c192c;   /* Deep arctic navy-ink */
+  --raw-text-secondary-light: #425975; /* Cool slate-blue secondary */
+  --raw-text-muted-light: #647b96;     /* Muted mist metadata */
+  --raw-text-tertiary-light: var(--raw-text-muted-light);
+
+  /* Quiet Hairlines */
+  --raw-border-light: rgba(15, 45, 85, 0.10);
+  --raw-border-hover-light: rgba(15, 45, 85, 0.19);
+  --raw-border-subtle-light: rgba(15, 45, 85, 0.065);
+
+  /* ==========================================================================
+     2. PALETTE: ARCTIC BLUE · APPLE DARK RAMP (Polar Night)
+     Deep polar midnight navy with crisp glacier-blue accents & snow text.
+     ========================================================================== */
+  --raw-bg-sidebar-dark: #09111c;    /* Deep polar night sidebar */
+  --raw-bg-window-dark: #0c1523;     /* Polar midnight window canvas */
+  --raw-bg-card-dark: #121e30;       /* Arctic slate cards */
+  --raw-bg-surface-dark: #17263c;    /* Raised ice-slate containers */
+  --raw-bg-elevated-dark: #1e314c;   /* Active rows & hover surfaces */
+  --raw-bg-input-dark: #0e1828;      /* Recessed polar input wells */
+
+  /* Text Roles (WCAG 2.1 AA >= 4.5:1) */
+  --raw-text-primary-dark: #f0f6fc;   /* Crisp snow white */
+  --raw-text-secondary-dark: #9db5cf; /* Cool glacier mist */
+  --raw-text-muted-dark: #6f88a6;     /* Deep arctic slate */
+  --raw-text-tertiary-dark: var(--raw-text-muted-dark);
+
+  /* Quiet Hairlines */
+  --raw-border-dark: rgba(186, 220, 255, 0.10);
+  --raw-border-hover-dark: rgba(186, 220, 255, 0.20);
+  --raw-border-subtle-dark: rgba(186, 220, 255, 0.06);
+
+  /* ==========================================================================
+     3. ACCENTS & TONED SEMANTICS (Apple Arctic Blue + Glacier Cyan)
+     ========================================================================== */
+  --color-accent: #0071e3;
+  --color-accent-hover: #0062c4;
+  --color-accent-text: #005ec4;
+  --color-accent-border: rgba(0, 113, 227, 0.30);
+  --color-accent-subtle: rgba(0, 113, 227, 0.12);
+  --color-accent-surface: rgba(0, 113, 227, 0.07);
+
+  /* Secondary Arctic Ice highlight for charts & subtle badges */
+  --color-arctic-ice: #38bdf8;
+  --color-arctic-frost: #dbeafe;
+
+  /* Toned Semantic Colors (Apple-calibrated for light & dark) */
+  --color-success: #16a34a;
+  --color-success-hover: #15803d;
+  --color-success-subtle: rgba(22, 163, 74, 0.12);
+
+  --color-warning: #d97706;
+  --color-warning-hover: #b45309;
+  --color-warning-subtle: rgba(217, 119, 6, 0.12);
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-subtle: rgba(220, 38, 38, 0.11);
+
+  /* Purposeful Chart Series (Arctic Blue + Glacier Neutrals) */
+  --chart-series-accent: var(--color-accent);
+  --chart-series-graphite: #647b96;
+  --chart-series-muted: #94a8c0;
+  --chart-series-amber: #d97706;
+  --chart-series-cyan: #0ea5e9;
+  --chart-series-blue: #38bdf8;
+  --chart-series-purple: #0284c7;
+
+  /* ==========================================================================
+     4. DYNAMIC ADAPTIVE TOKENS (light-dark + theme overrides)
+     ========================================================================== */
+  color-scheme: light dark;
+
+  --bg-window: light-dark(var(--raw-bg-window-light), var(--raw-bg-window-dark));
+  --bg-card: light-dark(var(--raw-bg-card-light), var(--raw-bg-card-dark));
+  --bg-surface: light-dark(var(--raw-bg-surface-light), var(--raw-bg-surface-dark));
+  --bg-elevated: light-dark(var(--raw-bg-elevated-light), var(--raw-bg-elevated-dark));
+  --bg-input: light-dark(var(--raw-bg-input-light), var(--raw-bg-input-dark));
+  --bg-sidebar: light-dark(var(--raw-bg-sidebar-light), var(--raw-bg-sidebar-dark));
+  --bg-sidebar-solid: light-dark(var(--raw-bg-sidebar-light), var(--raw-bg-sidebar-dark));
+  --bg-hover: light-dark(rgba(0, 113, 227, 0.055), rgba(147, 197, 253, 0.08));
+  --bg-backdrop: light-dark(rgba(12, 25, 44, 0.34), rgba(4, 10, 20, 0.68));
+
+  /* Adaptive Frosted Glass Surfaces */
+  --bg-glass-sidebar: light-dark(rgba(234, 242, 250, 0.76), rgba(9, 17, 28, 0.62));
+  --bg-glass-card: light-dark(rgba(255, 255, 255, 0.82), rgba(18, 30, 48, 0.72));
+  --bg-glass-surface: light-dark(rgba(237, 244, 251, 0.78), rgba(23, 38, 60, 0.66));
+  --bg-glass-header: light-dark(rgba(244, 248, 252, 0.72), rgba(12, 21, 35, 0.56));
+  --bg-glass-capsule: light-dark(rgba(255, 255, 255, 0.90), rgba(18, 30, 48, 0.78));
+  --bg-glass-viewport: light-dark(rgba(244, 248, 252, 0.62), rgba(12, 21, 35, 0.48));
+
+  /* Adaptive Code & Bubble Tokens */
+  --bg-code: light-dark(#eaf1f8, #09111c);
+  --border-code: light-dark(rgba(15, 45, 85, 0.10), rgba(186, 220, 255, 0.10));
+  --text-code: light-dark(#0f2744, #d7e6f7);
+  --btn-solid-bg: light-dark(#0c192c, #f0f6fc);
+  --btn-solid-bg-hover: light-dark(#172b47, #ffffff);
+  --btn-solid-text: light-dark(#ffffff, #0c192c);
+
+  --bubble-outgoing-bg: light-dark(#0a84ff, #0a78eb);
+  --bubble-outgoing-border: light-dark(rgba(0, 113, 227, 0.25), rgba(96, 175, 255, 0.28));
+  --bubble-outgoing-text: #ffffff;
+  --bubble-outgoing-meta: rgba(255, 255, 255, 0.78);
+  --bubble-incoming-bg: light-dark(#ffffff, rgba(28, 40, 58, 0.92));
+  --bubble-incoming-border: light-dark(rgba(15, 45, 85, 0.08), rgba(186, 220, 255, 0.09));
+
+  --text-primary: light-dark(var(--raw-text-primary-light), var(--raw-text-primary-dark));
+  --text-secondary: light-dark(var(--raw-text-secondary-light), var(--raw-text-secondary-dark));
+  --text-muted: light-dark(var(--raw-text-muted-light), var(--raw-text-muted-dark));
+  --text-tertiary: var(--text-muted);
+
+  --border-divider: light-dark(var(--raw-border-light), var(--raw-border-dark));
+  --border-hover: light-dark(var(--raw-border-hover-light), var(--raw-border-hover-dark));
+  --border-subtle: light-dark(var(--raw-border-subtle-light), var(--raw-border-subtle-dark));
+
+  /* Full Compatibility Token Aliases */
+  --color-bg-primary: var(--bg-window);
+  --color-bg-secondary: var(--bg-card);
+  --color-bg-tertiary: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-border: var(--border-divider);
+  --color-border-hover: var(--border-hover);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-muted: var(--text-muted);
+
+  /* ==========================================================================
+     5. TYPOGRAPHY (Apple SF Pro / System Display & Text Hierarchy)
+     ========================================================================== */
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Segoe UI Mono", monospace;
+
+  /* Strict Font Weights (400 / 500 / 600) */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --font-size-caption: 11px;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-body-sm: 13.5px;
+  --font-size-base: 14.5px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 26px;
+  --font-size-2xl: 34px;
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.45;
+  --line-height-relaxed: 1.6;
+
+  /* ==========================================================================
+     6. SPACING SCALE (Strict 4px Grid)
+     ========================================================================== */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* ==========================================================================
+     7. NESTED RADIUS SCALE (Apple Continuous Curve Proportions)
+     ========================================================================== */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+
+  /* ==========================================================================
+     8. SHADOWS: APPLE DIFFUSED DEPTH & CRISP SPECULAR HIGHLIGHTS
+     ========================================================================== */
+  --shadow-xs: 0 1px 2px rgba(12, 28, 52, 0.05);
+  --shadow-sm: 0 1px 3px rgba(12, 28, 52, 0.07), 0 1px 1px rgba(12, 28, 52, 0.03);
+  --shadow-card: 0 2px 10px rgba(12, 28, 52, 0.05), 0 1px 2px rgba(12, 28, 52, 0.03);
+  --shadow-card-hover: 0 6px 20px rgba(12, 28, 52, 0.08), 0 2px 4px rgba(12, 28, 52, 0.04);
+  --shadow-popup: 0 16px 40px rgba(12, 28, 52, 0.14), 0 4px 12px rgba(12, 28, 52, 0.06);
+  --shadow-focus: 0 0 0 3px rgba(0, 113, 227, 0.25);
+  --shadow-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* ==========================================================================
+     9. MOTION: APPLE FLUID EASING & BOUNDED DURATIONS (100-240ms)
+     ========================================================================== */
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 240ms;
+
+  --anim-duration-quick: var(--duration-fast);
+  --anim-duration-standard: var(--duration-normal);
+  --anim-duration-enter: var(--duration-slow);
+
+  --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-default: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Scrollbars */
+  --scrollbar-thumb: light-dark(rgba(15, 45, 85, 0.18), rgba(186, 220, 255, 0.18));
+  --scrollbar-thumb-hover: light-dark(rgba(15, 45, 85, 0.32), rgba(186, 220, 255, 0.32));
+  --scrollbar-track: transparent;
+}
+
+/* Reflect <meta name="color-scheme"> back to CSS color-scheme */
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   EXPLICIT LIGHT THEME (Arctic Blue Default)
+   ========================================================================== */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-window: var(--raw-bg-window-light);
+  --bg-card: var(--raw-bg-card-light);
+  --bg-surface: var(--raw-bg-surface-light);
+  --bg-elevated: var(--raw-bg-elevated-light);
+  --bg-input: var(--raw-bg-input-light);
+  --bg-sidebar: var(--raw-bg-sidebar-light);
+  --bg-sidebar-solid: var(--raw-bg-sidebar-light);
+  --bg-hover: rgba(0, 113, 227, 0.055);
+  --bg-backdrop: rgba(12, 25, 44, 0.34);
+
+  --bg-glass-sidebar: rgba(234, 242, 250, 0.78);
+  --bg-glass-card: rgba(255, 255, 255, 0.84);
+  --bg-glass-surface: rgba(237, 244, 251, 0.80);
+  --bg-glass-header: rgba(244, 248, 252, 0.76);
+  --bg-glass-capsule: rgba(255, 255, 255, 0.92);
+  --bg-glass-viewport: rgba(244, 248, 252, 0.66);
+
+  --bg-code: #eaf1f8;
+  --border-code: rgba(15, 45, 85, 0.10);
+  --text-code: #0f2744;
+  --btn-solid-bg: #0c192c;
+  --btn-solid-bg-hover: #172b47;
+  --btn-solid-text: #ffffff;
+
+  --bubble-outgoing-bg: linear-gradient(180deg, #168aff 0%, #0071e3 100%);
+  --bubble-outgoing-border: rgba(0, 113, 227, 0.22);
+  --bubble-outgoing-text: #ffffff;
+  --bubble-outgoing-meta: rgba(255, 255, 255, 0.78);
+  --bubble-incoming-bg: #ffffff;
+  --bubble-incoming-border: rgba(15, 45, 85, 0.08);
+
+  --text-primary: var(--raw-text-primary-light);
+  --text-secondary: var(--raw-text-secondary-light);
+  --text-muted: var(--raw-text-muted-light);
+  --text-tertiary: var(--raw-text-muted-light);
+
+  --border-divider: var(--raw-border-light);
+  --border-hover: var(--raw-border-hover-light);
+  --border-subtle: var(--raw-border-subtle-light);
+
+  --color-success: #16a34a;
+  --color-success-hover: #15803d;
+  --color-warning: #d97706;
+  --color-warning-hover: #b45309;
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+
+  --scrollbar-thumb: rgba(15, 45, 85, 0.18);
+  --scrollbar-thumb-hover: rgba(15, 45, 85, 0.32);
+  --shadow-xs: 0 1px 2px rgba(12, 28, 52, 0.04);
+  --shadow-sm: 0 1px 3px rgba(12, 28, 52, 0.06), 0 1px 1px rgba(12, 28, 52, 0.03);
+  --shadow-card: 0 2px 10px rgba(12, 28, 52, 0.05), 0 1px 2px rgba(12, 28, 52, 0.03);
+  --shadow-card-hover: 0 6px 20px rgba(12, 28, 52, 0.08), 0 2px 4px rgba(12, 28, 52, 0.04);
+  --shadow-popup: 0 16px 40px rgba(12, 28, 52, 0.14), 0 4px 12px rgba(12, 28, 52, 0.06);
+  --shadow-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+:root[data-theme="light"] html,
+:root[data-theme="light"] body,
+:root[data-theme="light"] .app-layout {
+  background-color: var(--bg-window) !important;
+}
+
+/* Light Mode Crisp Apple Card Borders */
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .prompt-capsule,
+:root[data-theme="light"] .input-pill-capsule,
+:root[data-theme="light"] .settings-card,
+:root[data-theme="light"] .plugin-card-item,
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .link-preview-card,
+:root[data-theme="light"] .chat-input-banner {
+  border-color: var(--raw-border-light);
+}
+
+/* ==========================================================================
+   EXPLICIT DARK THEME (Arctic Blue Polar Night)
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-window: var(--raw-bg-window-dark);
+  --bg-card: var(--raw-bg-card-dark);
+  --bg-surface: var(--raw-bg-surface-dark);
+  --bg-elevated: var(--raw-bg-elevated-dark);
+  --bg-input: var(--raw-bg-input-dark);
+  --bg-sidebar: var(--raw-bg-sidebar-dark);
+  --bg-sidebar-solid: var(--raw-bg-sidebar-dark);
+  --bg-hover: rgba(147, 197, 253, 0.08);
+  --bg-backdrop: rgba(4, 10, 20, 0.72);
+
+  --bg-glass-sidebar: rgba(9, 17, 28, 0.64);
+  --bg-glass-card: rgba(18, 30, 48, 0.72);
+  --bg-glass-surface: rgba(23, 38, 60, 0.66);
+  --bg-glass-header: rgba(12, 21, 35, 0.56);
+  --bg-glass-capsule: rgba(18, 30, 48, 0.78);
+  --bg-glass-viewport: rgba(12, 21, 35, 0.50);
+
+  --bg-code: #08101b;
+  --border-code: rgba(186, 220, 255, 0.10);
+  --text-code: #dce9f8;
+  --btn-solid-bg: #f0f6fc;
+  --btn-solid-bg-hover: #ffffff;
+  --btn-solid-text: #0c192c;
+
+  --bubble-outgoing-bg: linear-gradient(180deg, #1b8eff 0%, #0a74e6 100%);
+  --bubble-outgoing-border: rgba(96, 175, 255, 0.28);
+  --bubble-outgoing-text: #ffffff;
+  --bubble-outgoing-meta: rgba(255, 255, 255, 0.78);
+  --bubble-incoming-bg: rgba(28, 40, 58, 0.92);
+  --bubble-incoming-border: rgba(186, 220, 255, 0.09);
+
+  --text-primary: var(--raw-text-primary-dark);
+  --text-secondary: var(--raw-text-secondary-dark);
+  --text-muted: var(--raw-text-muted-dark);
+  --text-tertiary: var(--raw-text-muted-dark);
+
+  --border-divider: var(--raw-border-dark);
+  --border-hover: var(--raw-border-hover-dark);
+  --border-subtle: var(--raw-border-subtle-dark);
+
+  --color-success: #34d399;
+  --color-success-hover: #4ade80;
+  --color-warning: #fbbf24;
+  --color-warning-hover: #fcd34d;
+  --color-danger: #f87171;
+  --color-danger-hover: #fca5a5;
+
+  --scrollbar-thumb: rgba(186, 220, 255, 0.18);
+  --scrollbar-thumb-hover: rgba(186, 220, 255, 0.32);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.20);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(186, 220, 255, 0.05);
+  --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(186, 220, 255, 0.08);
+  --shadow-popup: 0 16px 40px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(186, 220, 255, 0.08);
+  --shadow-inset-highlight: inset 0 1px 0 rgba(186, 220, 255, 0.07);
+}
+
+:root[data-theme="dark"] html,
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app-layout {
+  background-color: var(--bg-window) !important;
+}
+
+/* ==========================================================================
+   COLORLESS GLASS (PURE NEUTRAL FROSTED GLASS BLENDING WITH BACKGROUND)
+   ========================================================================== */
+:root[data-theme="glass"] {
+  color-scheme: dark;
+  --bg-window: transparent;
+  --color-bg-primary: transparent;
+  --bg-card: rgba(255, 255, 255, 0.06);
+  --bg-modal: rgba(255, 255, 255, 0.09);
+  --bg-surface: rgba(255, 255, 255, 0.045);
+  --bg-elevated: rgba(255, 255, 255, 0.11);
+  --bg-input: rgba(255, 255, 255, 0.055);
+  --bg-sidebar: rgba(255, 255, 255, 0.035);
+  --bg-sidebar-solid: rgba(24, 24, 24, 0.86);
+  --bg-hover: rgba(255, 255, 255, 0.09);
+  --bg-backdrop: rgba(0, 0, 0, 0.30);
+
+  --bg-glass-sidebar: rgba(255, 255, 255, 0.035);
+  --bg-glass-card: rgba(255, 255, 255, 0.06);
+  --bg-glass-surface: rgba(255, 255, 255, 0.045);
+  --bg-glass-header: rgba(255, 255, 255, 0.03);
+  --bg-glass-capsule: rgba(255, 255, 255, 0.085);
+  --bg-glass-viewport: transparent;
+
+  --bg-code: rgba(0, 0, 0, 0.28);
+  --border-code: rgba(255, 255, 255, 0.12);
+  --text-code: #f5f5f5;
+  --btn-solid-bg: #f5f5f5;
+  --btn-solid-bg-hover: #ffffff;
+  --btn-solid-text: #111111;
+
+  --bubble-outgoing-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.12) 100%);
+  --bubble-outgoing-border: rgba(255, 255, 255, 0.20);
+  --bubble-outgoing-text: #ffffff;
+  --bubble-outgoing-meta: rgba(255, 255, 255, 0.72);
+  --bubble-incoming-bg: rgba(255, 255, 255, 0.08);
+  --bubble-incoming-border: rgba(255, 255, 255, 0.14);
+
+  --text-primary: #f5f5f5;
+  --text-secondary: rgba(255, 255, 255, 0.74);
+  --text-muted: rgba(255, 255, 255, 0.52);
+  --text-tertiary: rgba(255, 255, 255, 0.52);
+
+  --border-divider: rgba(255, 255, 255, 0.12);
+  --border-hover: rgba(255, 255, 255, 0.24);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+
+  --color-success: #34d399;
+  --color-success-hover: #4ade80;
+  --color-warning: #fbbf24;
+  --color-warning-hover: #fcd34d;
+  --color-danger: #f87171;
+  --color-danger-hover: #fca5a5;
+
+  --scrollbar-thumb: rgba(255, 255, 255, 0.20);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.34);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.16);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.20);
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --shadow-card-hover: 0 8px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --shadow-popup: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --shadow-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+:root[data-theme="glass"] html,
+:root[data-theme="glass"] body {
+  background-color: transparent !important;
+}
+
+:root[data-theme="glass"] .app-layout {
+  background-color: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="glass"] .left-sidebar {
+  background: var(--bg-glass-sidebar) !important;
+  border-right: 1px solid var(--border-divider) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+}
+
+:root[data-theme="glass"] .nav-icon-btn:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="glass"] .nav-icon-btn.is-active {
+  background: var(--color-accent-subtle) !important;
+  color: var(--color-accent-text) !important;
+  border: 1px solid var(--color-accent-border) !important;
+}
+
+/* Adaptive Glass Cards (Respects Light & Dark tokens) */
+:root[data-theme="glass"] .card,
+:root[data-theme="glass"] .kpi-card,
+:root[data-theme="glass"] .plugins-list,
+:root[data-theme="glass"] .security-banner,
+:root[data-theme="glass"] .profile-nav-tabs-card,
+:root[data-theme="glass"] .empty-state-card,
+:root[data-theme="glass"] .wizard-step-card,
+:root[data-theme="glass"] .diag-card,
+:root[data-theme="glass"] .settings-card,
+:root[data-theme="glass"] .plugin-card-item,
+:root[data-theme="glass"] .stat-card,
+:root[data-theme="glass"] .profile-card,
+:root[data-theme="glass"] .clean-card,
+:root[data-glass="true"] .card,
+:root[data-glass="true"] .kpi-card,
+:root[data-glass="true"] .plugins-list,
+:root[data-glass="true"] .security-banner,
+:root[data-glass="true"] .profile-nav-tabs-card,
+:root[data-glass="true"] .empty-state-card,
+:root[data-glass="true"] .wizard-step-card,
+:root[data-glass="true"] .diag-card,
+:root[data-glass="true"] .settings-card,
+:root[data-glass="true"] .tab-panel-box,
+:root[data-glass="true"] .review-pixel-card,
+:root[data-glass="true"] .banner-card-item,
+:root[data-glass="true"] .effect-card-box,
+:root[data-glass="true"] .plugin-card-item,
+:root[data-glass="true"] .stat-card,
+:root[data-glass="true"] .metric-box,
+:root[data-glass="true"] .clean-card {
+  background: var(--bg-glass-card) !important;
+  border: 1px solid var(--border-divider) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-card) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  transition: transform var(--duration-fast) var(--anim-ease),
+              box-shadow var(--duration-fast) var(--anim-ease),
+              border-color var(--duration-fast) var(--anim-ease),
+              filter 120ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+:root[data-theme="glass"] .card:hover,
+:root[data-theme="glass"] .plugin-card-item:hover,
+:root[data-theme="glass"] .stat-card:hover {
+  border-color: var(--border-hover) !important;
+  box-shadow: var(--shadow-card-hover) !important;
+}
+
+:root[data-theme="glass"] .card-header {
+  border-bottom: 1px solid var(--border-divider) !important;
+}
+
+:root[data-theme="glass"] .segmented-control {
+  background: var(--bg-glass-surface) !important;
+  border: 1px solid var(--border-divider) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+:root[data-theme="glass"] .segment-btn {
+  color: var(--text-secondary) !important;
+}
+
+:root[data-theme="glass"] .segment-btn:hover:not(.active) {
+  color: var(--text-primary) !important;
+  background: var(--bg-hover) !important;
+}
+
+:root[data-theme="glass"] .segment-btn.active {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-divider) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+:root[data-theme="glass"] .setting-row {
+  border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+:root[data-theme="glass"] .clean-input,
+:root[data-theme="glass"] .clean-select,
+:root[data-theme="glass"] .clean-textarea,
+:root[data-theme="glass"] input:not([type="checkbox"]):not([type="radio"]):not(.search-input):not(.clean-search-field),
+:root[data-theme="glass"] select,
+:root[data-theme="glass"] textarea:not(.capsule-textarea):not(.minimal-textarea) {
+  background: var(--bg-glass-surface) !important;
+  border: 1px solid var(--border-divider) !important;
+  color: var(--text-primary) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+:root[data-theme="glass"] .clean-input:focus,
+:root[data-theme="glass"] .clean-select:focus,
+:root[data-theme="glass"] .clean-textarea:focus,
+:root[data-theme="glass"] input:not(.search-input):not(.clean-search-field):focus,
+:root[data-theme="glass"] select:focus,
+:root[data-theme="glass"] textarea:not(.capsule-textarea):not(.minimal-textarea):focus {
+  border-color: var(--color-accent) !important;
+  box-shadow: var(--shadow-focus) !important;
+}
+
+:root[data-theme="glass"] .mcp-card {
+  background: var(--bg-glass-card) !important;
+  border: 1px solid var(--border-divider) !important;
+  box-shadow: var(--shadow-card) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+:root[data-theme="glass"] .btn-secondary,
+:root[data-theme="glass"] button.secondary {
+  background: var(--bg-glass-surface) !important;
+  border: 1px solid var(--border-divider) !important;
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="glass"] .btn-secondary:hover,
+:root[data-theme="glass"] button.secondary:hover {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border-hover) !important;
+}
+
+:root[data-theme="glass"] .input-pill-capsule,
+:root[data-theme="glass"] .chat-input-banner {
+  background: var(--bg-glass-capsule) !important;
+  border: 1px solid var(--border-divider) !important;
+  box-shadow: var(--shadow-card) !important;
+  backdrop-filter: blur(16px) !important;
+}
+
+/* Base resets & box-sizing */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  accent-color: var(--color-accent);
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--text-primary);
+  background-color: var(--bg-window);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background-color var(--duration-normal) var(--anim-ease),
+              color var(--duration-normal) var(--anim-ease);
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Custom Sleek Scrollbars (WebKit/WebView2 + standard fallback) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* Numbers tabular figures */
+.tabular-numbers, .metric-number {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Forced Colors / High Contrast Support */
+@media (forced-colors: active) {
+  :root {
+    --border-divider: CanvasText;
+    --border-subtle: CanvasText;
+    --color-accent: Highlight;
+  }
+}
+
+/* Accessibility: prefers-reduced-motion (keep per-component opacity/gentle overrides, never global 0.01ms !important) */
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto;
+  }
+}
+
+/* Subtle velocity-driven motion blur while gliding with mouse wheel.
+   Uses transition: filter (never CSS animation) so route-enter animations never replay. */
+:is(.stats-scroll, .settings-scroll, .plugins-scroll, .dev-scroll, .profile-scroll)
+  :is(
+    .stats-header, .settings-header, .plugins-header, .dev-header, .dev-tabs,
+    .profile-hero-banner, .profile-nav-tabs-card,
+    .clean-card, .plugins-list, .security-banner,
+    .wizard-step-card, .diag-card, .settings-card, .plugin-card-item,
+    .stat-card, .tab-panel-box, .profile-collapsible-block, .empty-state-card,
+    .profile-lot-row, .review-pixel-card, .banner-card-item, .effect-card-box
+  ),
+.chats-scroll-list,
+.messages-stream-box > *,
+.upm-list-scroll > *,
+.appearance-body > *,
+.themes-catalog-scroll-container > *,
+.lot-modal-body > * {
+  transition: filter 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:is(.stats-scroll, .settings-scroll, .plugins-scroll, .dev-scroll, .profile-scroll)[data-scroll-blur="active"]
+  :is(
+    .stats-header, .settings-header, .plugins-header, .dev-header, .dev-tabs,
+    .profile-hero-banner, .profile-nav-tabs-card,
+    .card, .clean-card, .kpi-card, .plugins-list, .security-banner,
+    .wizard-step-card, .diag-card, .settings-card, .plugin-card-item,
+    .stat-card, .tab-panel-box, .profile-collapsible-block, .empty-state-card,
+    .profile-lot-row, .review-pixel-card, .banner-card-item, .effect-card-box
+  ),
+.chats-scroll-list[data-scroll-blur="active"],
+[data-scroll-blur="active"]:not(.chats-scroll-list):not(.messages-stream-box):not(.stats-scroll):not(.settings-scroll):not(.plugins-scroll):not(.dev-scroll):not(.profile-scroll) > * {
+  filter: blur(0.6px);
+}
+
+.messages-stream-box[data-scroll-blur="active"] > * {
+  filter: blur(0.42px);
+}

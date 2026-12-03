@@ -1,0 +1,19 @@
+{
+  "name": "@noctilun/sdk",
+  "version": "2.0.0",
+  "description": "Official TypeScript SDK, reactive Create.* UI typings, custom-page RPC bridge, and browser/Node mock for Noctilun plugins",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "test": "tsc && node --test ./test/sdk.test.mjs"
+  }
+}

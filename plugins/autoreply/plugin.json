@@ -1,0 +1,26 @@
+{
+  "id": "com.noctilun.autoreply",
+  "name": "Автовыдача и автоответчик",
+  "version": "1.0.0",
+  "description": "Автоматически отвечает на частые вопросы покупателей и выдает цифровые ключи из локального хранилища",
+  "author": "Noctilun Team",
+  "license": "MIT",
+  "api_version": "1.0",
+  "min_app_version": "0.1.0",
+  "entry": "main.js",
+  "slots": [
+    "settings.section",
+    "chat.input.banner",
+    "chat.action"
+  ],
+  "permissions": {
+    "required": ["chat.read", "chat.send", "storage"],
+    "optional": ["notifications"]
+  },
+  "permission_reasons": {
+    "chat.read": "Чтение входящих сообщений покупателей для мгновенного анализа ключевых слов",
+    "chat.send": "Автоматическая отправка ответов и цифровых ключей в диалог",
+    "storage": "Сохранение пула ключей, истории выдач и параметров автоответчика",
+    "notifications": "Оповещение продавца о совершенной выдаче и окончании ключей"
+  }
+}

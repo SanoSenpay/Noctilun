@@ -1,0 +1,53 @@
+<svg width="1000" height="250" viewBox="0 0 1000 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    
+    <linearGradient id="bg" x1="0" y1="0" x2="1000" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FCFF" />
+      <stop offset="50%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#BAE6FD" />
+    </linearGradient>
+
+    
+    <linearGradient id="logoBlue" x1="100" y1="50" x2="900" y2="950" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+
+    
+    <filter id="logoGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0EA5E9" flood-opacity="0.28" />
+    </filter>
+  </defs>
+
+  
+  <rect width="1000" height="250" rx="20" fill="url(#bg)" stroke="#BAE6FD" stroke-width="2" />
+
+  
+  <path d="M0 185 C 220 135, 380 245, 620 185 C 780 145, 900 195, 1000 165 L 1000 250 L 0 250 Z" fill="#FFFFFF" fill-opacity="0.55" />
+  <path d="M0 210 C 260 175, 450 250, 720 205 C 860 180, 940 215, 1000 200 L 1000 250 L 0 250 Z" fill="#FFFFFF" fill-opacity="0.88" />
+
+  
+  <circle cx="885" cy="62" r="72" fill="#38BDF8" fill-opacity="0.12" />
+  <circle cx="925" cy="115" r="42" fill="#0EA5E9" fill-opacity="0.10" />
+  <circle cx="115" cy="54" r="52" fill="#FFFFFF" fill-opacity="0.65" />
+
+  
+  <circle cx="500" cy="68" r="38" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="2" filter="url(#logoGlow)" />
+
+  
+  <g transform="translate(474, 42) scale(0.052)">
+    
+    <path d="M 600 28 A 480 480 0 1 0 972 420 C 930 650, 770 765, 610 755 C 465 745, 425 600, 548 452 C 455 520, 360 555, 295 490 C 210 405, 275 110, 600 28 Z" fill="url(#logoBlue)" />
+    
+    <path d="M 774 34 Q 798 194, 956 218 Q 798 242, 774 402 Q 750 242, 592 218 Q 750 194, 774 34 Z" fill="url(#logoBlue)" />
+  </g>
+
+  
+  <text x="500" y="158" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#0C4A6E" letter-spacing="1.8">
+    NOCTILUN
+  </text>
+  <text x="500" y="190" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="500" fill="#0369A1" letter-spacing="0.4">
+    Умный рабочий стол для продавцов FunPay • Мессенджер • ИИ • Автоматизация
+  </text>
+</svg>

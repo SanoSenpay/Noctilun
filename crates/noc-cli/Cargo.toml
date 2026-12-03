@@ -1,0 +1,15 @@
+[package]
+name = "noc-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Official CLI for scaffolding, validating, hot-syncing, and packing Noctilun .nocpl plugins"
+
+[[bin]]
+name = "noc-cli"
+path = "src/main.rs"
+
+[dependencies]
+foxen-plugin-host = { path = "../foxen-plugin-host" }
+anyhow = { workspace = true }
+serde_json = { workspace = true }
+async-trait = "0.1"

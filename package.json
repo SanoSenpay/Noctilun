@@ -1,0 +1,10 @@
+{
+  "name": "noctilun-desktop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix ui run build",
+    "start": "cargo run --bin noctilun",
+    "dev:ui": "npm --prefix ui run dev"
+  }
+}
