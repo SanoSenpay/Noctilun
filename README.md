@@ -33,7 +33,7 @@
 <table>
   <tr>
     <td width="58%" align="center">
-      <img src="./assets/screenshots/Chat.png" alt="Чаты Noctilun" width="100%" />
+      <img src="./assets/Screenshots/Chat.png" alt="Чаты Noctilun" width="100%" />
     </td>
     <td width="42%" valign="middle">
       <h3>💬 Мессенджер и CRM</h3>
@@ -65,7 +65,7 @@
       </ul>
     </td>
     <td width="58%" align="center">
-      <img src="./assets/screenshots/Statistics.png" alt="Статистика и аналитика" width="100%" />
+      <img src="./assets/Screenshots/Statistics.png" alt="Статистика и аналитика" width="100%" />
     </td>
   </tr>
 </table>
@@ -77,7 +77,7 @@
 <table>
   <tr>
     <td width="58%" align="center">
-      <img src="./assets/screenshots/AiAgent.png" alt="ИИ-Ассистент Noctilun" width="100%" />
+      <img src="./assets/Screenshots/AiAgent.png" alt="ИИ-Ассистент Noctilun" width="100%" />
     </td>
     <td width="42%" valign="middle">
       <h3>🤖 ИИ-Ассистент и Автоматизация</h3>
@@ -108,7 +108,7 @@
       </ul>
     </td>
     <td width="58%" align="center">
-      <img src="./assets/screenshots/plugins.png" alt="Система плагинов" width="100%" />
+      <img src="./assets/Screenshots/plugins.png" alt="Система плагинов" width="100%" />
     </td>
   </tr>
 </table>
@@ -125,13 +125,13 @@
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="./assets/screenshots/Profile.png" alt="Профиль продавца" width="100%" />
+      <img src="./assets/Screenshots/Profile.png" alt="Профиль продавца" width="100%" />
       <br /><br />
       <b>Оформление профиля</b><br />
       <sub>Кастомные баннеры, визуальные эффекты никнейма, быстрый доступ к балансу, рейтингу, лотам и отзывам.</sub>
     </td>
     <td width="50%" align="center" valign="top">
-      <img src="./assets/screenshots/customization.png" alt="Настройки оформления" width="100%" />
+      <img src="./assets/Screenshots/customization.png" alt="Настройки оформления" width="100%" />
       <br /><br />
       <b>Гибкий интерфейс</b><br />
       <sub>Светлая, тёмная и стеклянная (Mica) темы, акцентные цвета, загрузка фонов, импорт <code>.fptheme</code> и языки RU/EN.</sub>
