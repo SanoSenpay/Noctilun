@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/v2/config",
   "productName": "Noctilun",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "com.noctilun.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -9,9 +9,9 @@
     "frontendDist": "../ui/dist"
   },
   "app": {
-    "withGlobalTauri": true,
+    "withGlobalTauri": false,
     "security": {
-      "csp": null
+      "csp": "default-src 'self' ipc: http://ipc.localhost https://ipc.localhost; script-src 'self'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data: https:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http://localhost:* http://127.0.0.1:* https: ws://localhost:* wss:;"
     },
     "windows": [
       {

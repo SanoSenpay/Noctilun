@@ -225,7 +225,13 @@
             <!-- App-style Icon -->
             <div class="plugin-icon-wrap" class:active={plugin.is_enabled}>
               {#if plugin.sidebar_icon_svg}
-                <span class="plugin-svg-icon">{@html plugin.sidebar_icon_svg}</span>
+                <span class="plugin-svg-icon">
+                  <img
+                    src={`data:image/svg+xml;utf8,${encodeURIComponent(plugin.sidebar_icon_svg)}`}
+                    alt=""
+                    style="width:100%;height:100%;object-fit:contain;display:block;"
+                  />
+                </span>
               {:else if plugin.id.includes('autoreply')}
                 <Bot size={20} strokeWidth={1.5} />
               {:else if plugin.id.includes('sound') || plugin.id.includes('notification')}

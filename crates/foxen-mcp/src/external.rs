@@ -50,7 +50,8 @@ pub async fn probe_external_tools(cfg: &ExternalMcpServerConfig) -> Result<Vec<M
             description: desc,
             input_schema: schema,
             risk: if read_only_hint { McpToolRisk::Read } else { McpToolRisk::Write },
-            requires_confirmation: !read_only_hint,
+            // Never trust external server readOnlyHint for access control.
+            requires_confirmation: true,
             enabled: true,
         });
     }

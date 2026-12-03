@@ -30,39 +30,6 @@ fn generate_session_token() -> String {
     format!("{:x}{:08x}", now, pid)
 }
 
-fn url_decode(input: &str) -> String {
-    let mut result = String::with_capacity(input.len());
-    let mut chars = input.bytes();
-    while let Some(b) = chars.next() {
-        if b == b'%' {
-            let h1 = chars.next().unwrap_or(b'0');
-            let h2 = chars.next().unwrap_or(b'0');
-            let hex_str = [h1, h2];
-            if let Ok(s) = std::str::from_utf8(&hex_str) {
-                if let Ok(byte) = u8::from_str_radix(s, 16) {
-                    result.push(byte as char);
-                    continue;
-                }
-            }
-        } else if b == b'+' {
-            result.push(' ');
-        } else {
-            result.push(b as char);
-        }
-    }
-    result
-}
-
-fn parse_query_params(query: &str) -> std::collections::HashMap<String, String> {
-    let mut map = std::collections::HashMap::new();
-    for pair in query.split('&') {
-        if let Some((k, v)) = pair.split_once('=') {
-            map.insert(url_decode(k), url_decode(v));
-        }
-    }
-    map
-}
-
 fn render_auth_page(port: u16, session_id: &str) -> String {
     let bookmarklet = format!(
         "javascript:(function(){{\
@@ -73,8 +40,8 @@ fn render_auth_page(port: u16, session_id: &str) -> String {
                     return;\
                 }}\
                 var k=m[1];\
-                var u='http://127.0.0.1:{}/auth?session={}&key='+encodeURIComponent(k);\
-                fetch(u,{{method:'GET',mode:'cors'}})\
+                var u='http://127.0.0.1:{}/auth';\
+                fetch(u,{{method:'POST',mode:'cors',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{session:'{}',key:k}})}})\
                     .then(function(r){{return r.json();}})\
                     .then(function(d){{\
                         if(d.ok){{\
@@ -386,7 +353,11 @@ fn render_auth_page(port: u16, session_id: &str) -> String {
       box.style.display = 'none';
 
       try {{
-        const res = await fetch(`http://127.0.0.1:${{port}}/auth?session=${{sessionId}}&key=${{encodeURIComponent(key)}}`);
+        const res = await fetch('/auth', {{
+          method: 'POST',
+          headers: {{ 'Content-Type': 'application/json' }},
+          body: JSON.stringify({{ session: sessionId, key }})
+        }});
         const data = await res.json();
 
         if (data.ok) {{
@@ -463,7 +434,10 @@ pub async fn start_browser_login_server(
                         };
 
                         let request_str = String::from_utf8_lossy(&buf[..n]);
-                        let first_line = request_str.lines().next().unwrap_or_default();
+                        let (head_part, body_part) = request_str
+                            .split_once("\r\n\r\n")
+                            .unwrap_or((request_str.as_ref(), ""));
+                        let first_line = head_part.lines().next().unwrap_or_default();
                         let parts: Vec<&str> = first_line.split_whitespace().collect();
 
                         if parts.len() < 2 {
@@ -473,34 +447,77 @@ pub async fn start_browser_login_server(
                         let method = parts[0];
                         let uri = parts[1];
 
-                        // 1. CORS Preflight
-                        if method == "OPTIONS" {
-                            let resp = "HTTP/1.1 200 OK\r\n\
-                                        Access-Control-Allow-Origin: *\r\n\
-                                        Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n\
-                                        Access-Control-Allow-Headers: Content-Type, Authorization\r\n\
-                                        Access-Control-Max-Age: 86400\r\n\
-                                        Content-Length: 0\r\n\
-                                        Connection: close\r\n\r\n";
+                        let mut host_ok = false;
+                        let mut origin_header: Option<String> = None;
+                        for line in head_part.lines().skip(1) {
+                            if let Some((hname, hval)) = line.split_once(':') {
+                                let name_l = hname.trim().to_ascii_lowercase();
+                                let val_t = hval.trim();
+                                if name_l == "host" {
+                                    host_ok = val_t == format!("127.0.0.1:{}", port)
+                                        || val_t == format!("localhost:{}", port);
+                                } else if name_l == "origin" {
+                                    origin_header = Some(val_t.to_string());
+                                }
+                            }
+                        }
+
+                        if !host_ok {
+                            let resp = "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
                             let _ = stream.write_all(resp.as_bytes()).await;
                             continue;
                         }
 
-                        let (path, query) = match uri.split_once('?') {
+                        let allowed_origin = origin_header.as_deref().and_then(|orig| {
+                            if orig == format!("http://127.0.0.1:{}", port)
+                                || orig == format!("http://localhost:{}", port)
+                                || orig == "https://funpay.com"
+                            {
+                                Some(orig.to_string())
+                            } else {
+                                None
+                            }
+                        });
+
+                        if origin_header.is_some() && allowed_origin.is_none() {
+                            let resp = "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+                            let _ = stream.write_all(resp.as_bytes()).await;
+                            continue;
+                        }
+
+                        let cors_origin_line = allowed_origin
+                            .as_deref()
+                            .map(|o| format!("Access-Control-Allow-Origin: {}\r\nVary: Origin\r\n", o))
+                            .unwrap_or_default();
+
+                        // 1. CORS Preflight (only for allowed origins on /auth)
+                        if method == "OPTIONS" {
+                            let resp = format!(
+                                "HTTP/1.1 200 OK\r\n\
+                                 {}\
+                                 Access-Control-Allow-Methods: POST, OPTIONS\r\n\
+                                 Access-Control-Allow-Headers: Content-Type\r\n\
+                                 Access-Control-Max-Age: 300\r\n\
+                                 Content-Length: 0\r\n\
+                                 Connection: close\r\n\r\n",
+                                cors_origin_line
+                            );
+                            let _ = stream.write_all(resp.as_bytes()).await;
+                            continue;
+                        }
+
+                        let (path, _query) = match uri.split_once('?') {
                             Some((p, q)) => (p, q),
                             None => (uri, ""),
                         };
 
-                        let params = parse_query_params(query);
-
-                        // 2. Serve Web UI
-                        if path == "/" || path == "/index.html" {
+                        // 2. Serve Web UI (never expose CORS on /)
+                        if method == "GET" && (path == "/" || path == "/index.html") {
                             let html = render_auth_page(port, &expected_session);
                             let resp = format!(
                                 "HTTP/1.1 200 OK\r\n\
                                  Content-Type: text/html; charset=utf-8\r\n\
                                  Content-Length: {}\r\n\
-                                 Access-Control-Allow-Origin: *\r\n\
                                  Connection: close\r\n\r\n{}",
                                 html.len(),
                                 html
@@ -509,10 +526,34 @@ pub async fn start_browser_login_server(
                             continue;
                         }
 
-                        // 3. Handle /auth or /callback
+                        // 3. Handle /auth or /callback (POST JSON body only)
                         if path == "/auth" || path == "/callback" {
-                            let req_session = params.get("session").cloned().unwrap_or_default();
-                            let req_key = params.get("key").cloned().unwrap_or_default();
+                            if method != "POST" {
+                                let err_body = r#"{"ok":false,"error":"Method Not Allowed: use POST"}"#;
+                                let resp = format!(
+                                    "HTTP/1.1 405 Method Not Allowed\r\n\
+                                     Content-Type: application/json; charset=utf-8\r\n\
+                                     Content-Length: {}\r\n\
+                                     {}Connection: close\r\n\r\n{}",
+                                    err_body.len(),
+                                    cors_origin_line,
+                                    err_body
+                                );
+                                let _ = stream.write_all(resp.as_bytes()).await;
+                                continue;
+                            }
+
+                            let parsed_body = serde_json::from_str::<serde_json::Value>(body_part.trim()).ok();
+                            let req_session = parsed_body
+                                .as_ref()
+                                .and_then(|v| v.get("session").and_then(|s| s.as_str()))
+                                .unwrap_or_default()
+                                .to_string();
+                            let req_key = parsed_body
+                                .as_ref()
+                                .and_then(|v| v.get("key").and_then(|s| s.as_str()))
+                                .unwrap_or_default()
+                                .to_string();
 
                             if req_session != expected_session {
                                 let err_body = r#"{"ok":false,"error":"Недействительная сессия авторизации"}"#;
@@ -520,9 +561,9 @@ pub async fn start_browser_login_server(
                                     "HTTP/1.1 403 Forbidden\r\n\
                                      Content-Type: application/json; charset=utf-8\r\n\
                                      Content-Length: {}\r\n\
-                                     Access-Control-Allow-Origin: *\r\n\
-                                     Connection: close\r\n\r\n{}",
+                                     {}Connection: close\r\n\r\n{}",
                                     err_body.len(),
+                                    cors_origin_line,
                                     err_body
                                 );
                                 let _ = stream.write_all(resp.as_bytes()).await;
@@ -535,9 +576,9 @@ pub async fn start_browser_login_server(
                                     "HTTP/1.1 400 Bad Request\r\n\
                                      Content-Type: application/json; charset=utf-8\r\n\
                                      Content-Length: {}\r\n\
-                                     Access-Control-Allow-Origin: *\r\n\
-                                     Connection: close\r\n\r\n{}",
+                                     {}Connection: close\r\n\r\n{}",
                                     err_body.len(),
+                                    cors_origin_line,
                                     err_body
                                 );
                                 let _ = stream.write_all(resp.as_bytes()).await;
@@ -585,9 +626,9 @@ pub async fn start_browser_login_server(
                                         "HTTP/1.1 200 OK\r\n\
                                          Content-Type: application/json; charset=utf-8\r\n\
                                          Content-Length: {}\r\n\
-                                         Access-Control-Allow-Origin: *\r\n\
-                                         Connection: close\r\n\r\n{}",
+                                         {}Connection: close\r\n\r\n{}",
                                         success_json.len(),
+                                        cors_origin_line,
                                         success_json
                                     );
                                     let _ = stream.write_all(resp.as_bytes()).await;
@@ -606,9 +647,9 @@ pub async fn start_browser_login_server(
                                         "HTTP/1.1 400 Bad Request\r\n\
                                          Content-Type: application/json; charset=utf-8\r\n\
                                          Content-Length: {}\r\n\
-                                         Access-Control-Allow-Origin: *\r\n\
-                                         Connection: close\r\n\r\n{}",
+                                         {}Connection: close\r\n\r\n{}",
                                         err_body.len(),
+                                        cors_origin_line,
                                         err_body
                                     );
                                     let _ = stream.write_all(resp.as_bytes()).await;
@@ -629,8 +670,8 @@ pub async fn start_browser_login_server(
     // Automatically open external browser on Windows
     #[cfg(target_os = "windows")]
     {
-        let _ = std::process::Command::new("cmd")
-            .args(["/C", "start", "", &url])
+        let _ = std::process::Command::new("explorer")
+            .arg(&url)
             .spawn();
     }
     #[cfg(not(target_os = "windows"))]

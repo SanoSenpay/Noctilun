@@ -124,7 +124,13 @@
         >
           <div class="icon-wrap">
             {#if plug.sidebar_icon_svg}
-              <span class="plugin-svg-slot">{@html plug.sidebar_icon_svg}</span>
+              <span class="plugin-svg-slot">
+                <img
+                  src={`data:image/svg+xml;utf8,${encodeURIComponent(plug.sidebar_icon_svg)}`}
+                  alt=""
+                  class="plugin-svg-img"
+                />
+              </span>
             {:else}
               <Puzzle size={20} strokeWidth={1.5} />
             {/if}
@@ -348,9 +354,10 @@
     justify-content: center;
   }
 
-  .plugin-svg-slot :global(svg) {
+  .plugin-svg-img {
     width: 20px;
     height: 20px;
+    object-fit: contain;
     display: block;
   }
 

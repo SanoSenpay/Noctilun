@@ -132,19 +132,19 @@ impl NetProxy {
         Self { client }
     }
 
-    async fn verify_dns_safe(url: &reqwest::Url) -> anyhow::Result<()> {
+    async fn verify_dns_safe(url: &reqwest::Url) -> anyhow::Result<(String, Vec<std::net::SocketAddr>)> {
         let host = url
             .host_str()
-            .ok_or_else(|| anyhow::anyhow!("Missing host"))?;
+            .ok_or_else(|| anyhow::anyhow!("Missing host"))?
+            .to_string();
         let port = url.port_or_known_default().unwrap_or(443);
 
-        let addrs = tokio::net::lookup_host((host, port))
+        let addrs = tokio::net::lookup_host((host.as_str(), port))
             .await
             .map_err(|e| anyhow::anyhow!("DNS lookup failed for '{}': {}", host, e))?;
 
-        let mut count = 0;
+        let mut verified = Vec::new();
         for addr in addrs {
-            count += 1;
             if is_forbidden_ip(addr.ip()) {
                 anyhow::bail!(
                     "SSRFGuard: host '{}' resolved to forbidden IP {}",
@@ -152,11 +152,27 @@ impl NetProxy {
                     addr.ip()
                 );
             }
+            verified.push(addr);
         }
-        if count == 0 {
+        if verified.is_empty() {
             anyhow::bail!("SSRFGuard: host '{}' returned no DNS records", host);
         }
-        Ok(())
+        Ok((host, verified))
+    }
+
+    fn build_pinned_client(
+        &self,
+        host: &str,
+        addrs: &[std::net::SocketAddr],
+    ) -> anyhow::Result<reqwest::Client> {
+        let _ = &self.client;
+        reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(15))
+            .user_agent("Noctilun-Plugin-Proxy/2.0")
+            .resolve_to_addrs(host, addrs)
+            .build()
+            .map_err(|e| anyhow::anyhow!("Failed to build pinned HTTP client: {}", e))
     }
 
     pub async fn fetch(
@@ -169,10 +185,11 @@ impl NetProxy {
 
         let mut current_url = validate_url_syntax(&req.url)?;
         guard.check_network(current_url.as_str())?;
-        Self::verify_dns_safe(&current_url).await?;
+        let (mut pinned_host, mut pinned_addrs) = Self::verify_dns_safe(&current_url).await?;
 
         for hop in 0..=MAX_REDIRECTS {
-            let mut builder = self.client.request(method.clone(), current_url.clone());
+            let client = self.build_pinned_client(&pinned_host, &pinned_addrs)?;
+            let mut builder = client.request(method.clone(), current_url.clone());
             for (k, v) in &req.headers {
                 if !is_sensitive_header(k) {
                     builder = builder.header(k.as_str(), v.as_str());
@@ -200,7 +217,9 @@ impl NetProxy {
                 let next_url = current_url.join(loc)?;
                 validate_url_syntax(next_url.as_str())?;
                 guard.check_network(next_url.as_str())?;
-                Self::verify_dns_safe(&next_url).await?;
+                let (next_host, next_addrs) = Self::verify_dns_safe(&next_url).await?;
+                pinned_host = next_host;
+                pinned_addrs = next_addrs;
                 current_url = next_url;
                 continue;
             }

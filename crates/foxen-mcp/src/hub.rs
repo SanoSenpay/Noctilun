@@ -278,8 +278,9 @@ impl NoctilunMcpHub {
 
         let needs_owner_confirm = !confirmed
             && (Self::is_irreversible_or_financial_action(tool_name)
-                || (tool_name.starts_with("ext__") && tool_meta.risk == McpToolRisk::Write)
-                || (tool_meta.requires_confirmation && self.get_require_write_confirmation()));
+                || tool_name.starts_with("ext__")
+                || tool_meta.risk == McpToolRisk::Write
+                || tool_meta.requires_confirmation);
 
         if needs_owner_confirm {
             let err_msg = format!(
@@ -658,20 +659,20 @@ mod tests {
             .unwrap();
         assert!(prompts_resp.result.unwrap()["prompts"].as_array().unwrap().len() >= 4);
 
-        // 6. Financial/refund actions are always blocked without confirmation even if write toggle is off
+        // 6. Write / plugin / financial actions are always blocked without explicit confirmation even if write toggle is off
         hub.set_require_write_confirmation(false);
         assert!(NoctilunMcpHub::is_irreversible_or_financial_action("ext__shop__refund_order"));
         assert!(NoctilunMcpHub::is_irreversible_or_financial_action("funpay_cancel_order"));
-        let denied_refund = hub
+        let denied_plugin_setting = hub
             .call_tool(
                 "plugins_set_setting",
                 &json!({ "plugin_id": "demo", "key": "enabled", "value": true }),
                 false,
             )
             .await;
-        assert!(denied_refund.is_ok());
+        assert!(denied_plugin_setting.unwrap_err().to_string().contains("PolicyConfirmationRequired"));
 
-        // 7. When require_write_confirmation is false, standalone bridge reaches execution (and fails only because standalone cannot send)
+        // 7. Write tools remain blocked without explicit confirmation
         let send_when_toggle_off = hub
             .call_tool(
                 "funpay_send_message",
@@ -679,7 +680,7 @@ mod tests {
                 false,
             )
             .await;
-        assert!(!send_when_toggle_off.unwrap_err().to_string().contains("PolicyConfirmationRequired"));
+        assert!(send_when_toggle_off.unwrap_err().to_string().contains("PolicyConfirmationRequired"));
 
         assert!(hub.audit_entries().len() >= 3);
         let _ = std::fs::remove_dir_all(&temp_plugins);

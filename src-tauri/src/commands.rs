@@ -725,6 +725,39 @@ pub fn inspect_plugin_package(
         .map_err(|e| e.to_string())
 }
 
+fn confirm_native_action(title: &str, message: &str) -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        use windows::core::PCWSTR;
+        use windows::Win32::UI::WindowsAndMessaging::{
+            MessageBoxW, IDYES, MB_ICONWARNING, MB_TOPMOST, MB_YESNO,
+        };
+        let t: Vec<u16> = std::ffi::OsStr::new(title)
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect();
+        let m: Vec<u16> = std::ffi::OsStr::new(message)
+            .encode_wide()
+            .chain(std::iter::once(0))
+            .collect();
+        let res = unsafe {
+            MessageBoxW(
+                None,
+                PCWSTR(m.as_ptr()),
+                PCWSTR(t.as_ptr()),
+                MB_YESNO | MB_ICONWARNING | MB_TOPMOST,
+            )
+        };
+        res == IDYES
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (title, message);
+        false
+    }
+}
+
 #[tauri::command]
 pub fn install_plugin_package(
     plugin_mgr: State<'_, PluginManager>,
@@ -732,11 +765,40 @@ pub fn install_plugin_package(
     bytes: Vec<u8>,
     granted_permissions: Vec<String>,
 ) -> Result<PluginInfo, String> {
+    let inspection = plugin_mgr.inspect_package(&bytes).map_err(|e| e.to_string())?;
+    let mut allowed: Vec<String> = inspection.manifest.permissions.required.clone();
+    for opt in &inspection.manifest.permissions.optional {
+        if granted_permissions.contains(opt) && !allowed.contains(opt) {
+            allowed.push(opt.clone());
+        }
+    }
+    let perm_summary = if allowed.is_empty() {
+        "без дополнительных разрешений".to_string()
+    } else {
+        allowed.join(", ")
+    };
+    let net_summary = if inspection.manifest.permissions.network.is_empty() {
+        "нет".to_string()
+    } else {
+        inspection.manifest.permissions.network.join(", ")
+    };
+    let prompt = format!(
+        "Установить плагин «{}» ({}) v{}?\n\nРазрешения: {}\nДоступ в сеть: {}",
+        inspection.manifest.name,
+        inspection.manifest.id,
+        inspection.manifest.version,
+        perm_summary,
+        net_summary
+    );
+    if !confirm_native_action("Установка плагина Noctilun", &prompt) {
+        return Err("Установка плагина отменена пользователем".to_string());
+    }
+
     let info = plugin_mgr
-        .install_package(&bytes, granted_permissions.clone())
+        .install_package(&bytes, allowed.clone())
         .map_err(|e| e.to_string())?;
 
-    let granted_json = serde_json::to_string(&granted_permissions).unwrap_or_else(|_| "[]".to_string());
+    let granted_json = serde_json::to_string(&allowed).unwrap_or_else(|_| "[]".to_string());
     let _ = storage.set_kv(&format!("plugin:{}:granted_permissions", info.id), &granted_json);
     Ok(info)
 }
@@ -766,10 +828,17 @@ pub fn get_orders(storage: State<'_, Storage>, limit: Option<usize>) -> Result<V
 
 #[tauri::command]
 pub fn open_external_url(url: String) -> Result<(), String> {
+    let trimmed = url.trim();
+    let parsed = tauri::Url::parse(trimmed).map_err(|e| format!("Invalid URL: {e}"))?;
+    match parsed.scheme() {
+        "http" | "https" => {}
+        other => return Err(format!("Unsupported URL scheme: {other}")),
+    }
+
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new("cmd")
-            .args(["/C", "start", "", &url])
+        std::process::Command::new("explorer")
+            .arg(parsed.as_str())
             .spawn()
             .map_err(|e| e.to_string())?;
         Ok(())
@@ -777,7 +846,7 @@ pub fn open_external_url(url: String) -> Result<(), String> {
     #[cfg(not(target_os = "windows"))]
     {
         std::process::Command::new("xdg-open")
-            .arg(&url)
+            .arg(parsed.as_str())
             .spawn()
             .map_err(|e| e.to_string())?;
         Ok(())
@@ -1318,21 +1387,30 @@ pub async fn foxen_save_nickname_effect(
     Ok(())
 }
 
+fn apply_foxen_key(req: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
+    if let Some(key) = option_env!("FOXEN_SHARED_KEY") {
+        let trimmed = key.trim();
+        if !trimmed.is_empty() {
+            return req.header("X-FPT-Key", trimmed);
+        }
+    }
+    req
+}
+
 async fn try_put_foxen_banner(
     http: &reqwest::Client,
     token: &str,
     banner_id: Option<&str>,
 ) -> Result<(), (Option<u16>, String)> {
     const FOXEN_SERVER: &str = "https://api.foxen.site";
-    const SHARED_KEY: &str = "fptoolsdim";
-    let res = http
-        .put(format!("{}/me/funpay/banner", FOXEN_SERVER))
-        .header("X-FPT-Key", SHARED_KEY)
-        .header(reqwest::header::AUTHORIZATION, format!("Bearer {}", token))
-        .json(&serde_json::json!({ "bannerId": banner_id }))
-        .send()
-        .await
-        .map_err(|e| (None, format!("Сетевая ошибка Foxen API: {}", e)))?;
+    let res = apply_foxen_key(
+        http.put(format!("{}/me/funpay/banner", FOXEN_SERVER))
+            .header(reqwest::header::AUTHORIZATION, format!("Bearer {}", token))
+            .json(&serde_json::json!({ "bannerId": banner_id })),
+    )
+    .send()
+    .await
+    .map_err(|e| (None, format!("Сетевая ошибка Foxen API: {}", e)))?;
 
     let status = res.status().as_u16();
     if res.status().is_success() {
@@ -1360,7 +1438,6 @@ pub async fn foxen_save_profile_banner(
     banner_id: Option<String>,
 ) -> Result<(), String> {
     const FOXEN_SERVER: &str = "https://api.foxen.site";
-    const SHARED_KEY: &str = "fptoolsdim";
     const VERIFY_NODE_ID: &str = "2046";
 
     let active = account_mgr
@@ -1404,13 +1481,13 @@ pub async fn foxen_save_profile_banner(
     }
 
     // Re-verify FunPay account ownership via Foxen's `/me/funpay/link/*` flow
-    let start_res = http
-        .post(format!("{}/me/funpay/link/start", FOXEN_SERVER))
-        .header("X-FPT-Key", SHARED_KEY)
-        .json(&serde_json::json!({ "funpayUserId": user_id_num }))
-        .send()
-        .await
-        .map_err(|e| format!("Не удалось начать верификацию Foxen: {}", e))?;
+    let start_res = apply_foxen_key(
+        http.post(format!("{}/me/funpay/link/start", FOXEN_SERVER))
+            .json(&serde_json::json!({ "funpayUserId": user_id_num })),
+    )
+    .send()
+    .await
+    .map_err(|e| format!("Не удалось начать верификацию Foxen: {}", e))?;
 
     if !start_res.status().is_success() {
         return Err(format!("Foxen link/start HTTP {}", start_res.status()));
@@ -1499,15 +1576,15 @@ pub async fn foxen_save_profile_banner(
 
     let confirm_result: Result<String, String> = async {
         for _ in 0..24 {
-            let conf_res = http
-                .post(format!("{}/me/funpay/link/confirm", FOXEN_SERVER))
-                .header("X-FPT-Key", SHARED_KEY)
-                .json(&serde_json::json!({
-                    "funpayUserId": user_id_num,
-                    "offerId": offer_id_num,
-                }))
-                .send()
-                .await;
+            let conf_res = apply_foxen_key(
+                http.post(format!("{}/me/funpay/link/confirm", FOXEN_SERVER))
+                    .json(&serde_json::json!({
+                        "funpayUserId": user_id_num,
+                        "offerId": offer_id_num,
+                    })),
+            )
+            .send()
+            .await;
 
             if let Ok(resp) = conf_res {
                 if resp.status().is_success() {
@@ -1830,6 +1907,30 @@ pub async fn mcp_upsert_external_server(
     storage: State<'_, Storage>,
     server: ExternalMcpServerConfig,
 ) -> Result<Vec<McpServerStatus>, String> {
+    let confirm_desc = match &server.config {
+        foxen_mcp::McpExternalTransport::Stdio { command, args, .. } => format!(
+            "Разрешить подключение внешнего MCP-сервера и запуск программы?\n\nСервер: {} ({})\nКоманда: {} {}",
+            server.name,
+            server.id,
+            command,
+            args.join(" ")
+        ),
+        foxen_mcp::McpExternalTransport::Http { url, .. } => format!(
+            "Разрешить подключение внешнего HTTP MCP-сервера?\n\nСервер: {} ({})\nURL: {}",
+            server.name,
+            server.id,
+            url
+        ),
+    };
+    let ok = tokio::task::spawn_blocking(move || {
+        confirm_native_action("Подключение внешнего MCP-сервера", &confirm_desc)
+    })
+    .await
+    .unwrap_or(false);
+    if !ok {
+        return Err("Подключение внешнего MCP-сервера отменено пользователем".to_string());
+    }
+
     let sid = server.id.clone();
     mcp_hub.upsert_external_server(server);
     crate::mcp_bridge::save_mcp_external_servers(storage.inner(), mcp_hub.inner())
@@ -1890,6 +1991,14 @@ pub fn mcp_set_write_confirmation(
     storage: State<'_, Storage>,
     require: bool,
 ) -> bool {
+    if !require
+        && !confirm_native_action(
+            "Отключение подтверждений MCP",
+            "Вы действительно хотите отключить подтверждение записывающих действий MCP?",
+        )
+    {
+        return mcp_hub.get_require_write_confirmation();
+    }
     mcp_hub.set_require_write_confirmation(require);
     if let Ok(raw) = serde_json::to_string(&require) {
         let _ = storage.set_kv("mcp:require_write_confirmation", &raw);
@@ -1914,10 +2023,35 @@ pub async fn mcp_call_tool(
     arguments: serde_json::Value,
     confirmed: Option<bool>,
 ) -> Result<serde_json::Value, String> {
-    mcp_hub
-        .call_tool(&tool_name, &arguments, confirmed.unwrap_or(false))
-        .await
-        .map_err(|e| e.to_string())
+    match mcp_hub.call_tool(&tool_name, &arguments, false).await {
+        Ok(val) => Ok(val),
+        Err(err) => {
+            let msg = err.to_string();
+            if msg.contains("PolicyConfirmationRequired") && confirmed.unwrap_or(false) {
+                let args_preview = serde_json::to_string_pretty(&arguments)
+                    .unwrap_or_else(|_| "{}".to_string());
+                let prompt = format!(
+                    "Подтвердить выполнение защищённого действия MCP?\n\nИнструмент: {}\nПараметры:\n{}",
+                    tool_name,
+                    args_preview.chars().take(500).collect::<String>()
+                );
+                let approved = tokio::task::spawn_blocking(move || {
+                    confirm_native_action("Подтверждение действия Noctilun", &prompt)
+                })
+                .await
+                .unwrap_or(false);
+
+                if approved {
+                    return mcp_hub
+                        .call_tool(&tool_name, &arguments, true)
+                        .await
+                        .map_err(|e| e.to_string());
+                }
+                return Err("Действие отменено пользователем".to_string());
+            }
+            Err(msg)
+        }
+    }
 }
 
 #[tauri::command]

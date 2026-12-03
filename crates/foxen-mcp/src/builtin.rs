@@ -350,7 +350,7 @@ pub fn builtin_tools() -> Vec<McpToolInfo> {
                 "required": ["plugin_id", "enabled"]
             }),
             risk: McpToolRisk::Write,
-            requires_confirmation: false,
+            requires_confirmation: true,
             enabled: true,
         },
         McpToolInfo {
@@ -365,7 +365,7 @@ pub fn builtin_tools() -> Vec<McpToolInfo> {
                 "required": ["plugin_id"]
             }),
             risk: McpToolRisk::Write,
-            requires_confirmation: false,
+            requires_confirmation: true,
             enabled: true,
         },
         McpToolInfo {
@@ -506,7 +506,7 @@ pub fn builtin_tools() -> Vec<McpToolInfo> {
                 "required": ["plugin_id", "key", "value"]
             }),
             risk: McpToolRisk::Write,
-            requires_confirmation: false,
+            requires_confirmation: true,
             enabled: true,
         },
     ]

@@ -402,7 +402,8 @@ fn test_adversarial_database_plaintext_leak_audit() {
     {
         let storage = Storage::open(&temp_db_path).expect("Failed to open disk SQLite");
         let vault_dpapi = DpapiVault::new(storage.clone());
-        let vault_aes = DpapiVault::new(storage.clone()).with_force_fallback(true);
+        let vault_aes = DpapiVault::with_fallback_password(storage.clone(), "test-audit-password")
+            .with_force_fallback(true);
 
         vault_dpapi
             .store_secret("dpapi_secret_key", canary_dpapi)

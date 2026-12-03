@@ -1,6 +1,6 @@
 [package]
 name = "noctilun"
-version = "0.1.0"
+version = "0.1.1"
 description = "Noctilun - Desktop Assistant for FunPay"
 edition = "2021"
 
@@ -43,5 +43,5 @@ reqwest = { workspace = true }
 [target.'cfg(windows)'.dependencies]
 tauri-winrt-notification = "0.8"
 webview2-com = "0.39.1"
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_WindowsAndMessaging"] }
 

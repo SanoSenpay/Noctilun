@@ -1944,17 +1944,13 @@
 
                 {#if msg.image_url}
                   <div class="media-card-wrap">
-                    {#if msg.image_url.startsWith('data:image/svg')}
-                      {@html msg.image_url.replace('data:image/svg+xml;utf8,', '')}
-                    {:else}
-                      <img
-                        src={msg.image_url}
-                        alt="Прикрепленное изображение"
-                        class="media-img clickable-media"
-                        onload={() => { if (isNearBottom(240)) scrollToBottom(); }}
-                        onclick={() => openPreview(msg.image_url!, 'Изображение')}
-                      />
-                    {/if}
+                    <img
+                      src={msg.image_url}
+                      alt="Прикрепленное изображение"
+                      class="media-img clickable-media"
+                      onload={() => { if (isNearBottom(240)) scrollToBottom(); }}
+                      onclick={() => openPreview(msg.image_url!, 'Изображение')}
+                    />
                     {#if timeLabel}
                       <div class="media-view-badge">
                         <span class="view-time">{timeLabel}</span>
@@ -2010,17 +2006,13 @@
 
                 {#if msg.image_url}
                   <div class="media-card-wrap">
-                    {#if msg.image_url.startsWith('data:image/svg')}
-                      {@html msg.image_url.replace('data:image/svg+xml;utf8,', '')}
-                    {:else}
-                      <img
-                        src={msg.image_url}
-                        alt="Прикрепленное изображение"
-                        class="media-img clickable-media"
-                        onload={() => { if (isNearBottom(240)) scrollToBottom(); }}
-                        onclick={() => openPreview(msg.image_url!, 'Изображение')}
-                      />
-                    {/if}
+                    <img
+                      src={msg.image_url}
+                      alt="Прикрепленное изображение"
+                      class="media-img clickable-media"
+                      onload={() => { if (isNearBottom(240)) scrollToBottom(); }}
+                      onclick={() => openPreview(msg.image_url!, 'Изображение')}
+                    />
                     {#if timeLabel}
                       <div class="media-view-badge">
                         <span class="view-time">{timeLabel}</span>

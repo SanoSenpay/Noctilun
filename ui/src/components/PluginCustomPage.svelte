@@ -104,7 +104,13 @@
     <div class="bar-left">
       <div class="bar-icon">
         {#if plugin.sidebar_icon_svg}
-          <span class="svg-mini">{@html plugin.sidebar_icon_svg}</span>
+          <span class="svg-mini">
+            <img
+              src={`data:image/svg+xml;utf8,${encodeURIComponent(plugin.sidebar_icon_svg)}`}
+              alt=""
+              style="width:100%;height:100%;object-fit:contain;display:block;"
+            />
+          </span>
         {:else}
           <Puzzle size={14} strokeWidth={1.5} />
         {/if}

@@ -107,7 +107,11 @@ impl SecretVault for DpapiVault {
         }
 
         // Fallback AES-256-GCM path (non-Windows or forced fallback)
-        let pwd = self.fallback_password.as_deref().unwrap_or("foxen-default-vault-key");
+        let pwd = self.fallback_password.as_deref().ok_or_else(|| {
+            SecretError::EncryptionFailed(
+                "System DPAPI/keyring is unavailable and no vault password is configured".into(),
+            )
+        })?;
         let (ciphertext, nonce, salt) = crate::fallback::encrypt_fallback(secret.as_bytes(), pwd.as_bytes(), self.is_test)?;
         let record = SecretBlobRecord {
             key: key.to_string(),
@@ -140,11 +144,15 @@ impl SecretVault for DpapiVault {
                 ));
             }
             "aes-256-gcm" => {
-                let pwd = self.fallback_password.as_deref().unwrap_or("foxen-default-vault-key");
                 let nonce = record.nonce.as_ref()
                     .ok_or_else(|| SecretError::DecryptionFailed("Missing nonce for AES-GCM".into()))?;
                 let salt = record.salt.as_ref()
                     .ok_or_else(|| SecretError::DecryptionFailed("Missing salt for AES-GCM".into()))?;
+                let pwd = self.fallback_password.as_deref().ok_or_else(|| {
+                    SecretError::DecryptionFailed(
+                        "Cannot decrypt AES-GCM blob without vault password".into(),
+                    )
+                })?;
                 crate::fallback::decrypt_fallback(&record.ciphertext, nonce, salt, pwd.as_bytes(), self.is_test)?
             }
             "mock" => Zeroizing::new(record.ciphertext),
