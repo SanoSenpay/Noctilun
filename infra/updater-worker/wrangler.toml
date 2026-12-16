@@ -1,0 +1,14 @@
+name = "noctilun-updater-worker"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_REPO = "SanoSenpay/Noctilun"
+PUBLIC_BASE_URL = "https://noctilun-updater-worker.sanosenpay.workers.dev/noctilun"
+INSTALLER_TAG = "installer-latest"
+INSTALLER_FILENAME = "NoctilunSetup.exe"
+
+# Маршрут только для /noctilun/* на домене api.foxen.site
+routes = [
+  { pattern = "api.foxen.site/noctilun/*", zone_name = "foxen.site" }
+]

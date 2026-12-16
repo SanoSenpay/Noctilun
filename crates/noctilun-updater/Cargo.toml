@@ -1,0 +1,17 @@
+[package]
+name = "noctilun-updater"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+reqwest = { workspace = true, features = ["stream"] }
+zip = { workspace = true }
+sha2 = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+minisign-verify = "0.3"
+base64 = "0.22"
+futures-util = "0.3"

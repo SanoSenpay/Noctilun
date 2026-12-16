@@ -57,8 +57,10 @@ jobs:
           cache: 'npm'
           cache-dependency-path: 'ui/package-lock.json'
 
-      - name: Install UI dependencies
-        run: npm --prefix ui ci
+      - name: Install UI dependencies & build frontend
+        run: |
+          npm --prefix ui ci
+          npm --prefix ui run build
 
       - name: Setup Rust stable
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
@@ -68,23 +70,66 @@ jobs:
         with:
           workspaces: 'src-tauri -> target'
 
-      - name: Normalize signing key
+      - name: Build Noctilun release binary
+        shell: pwsh
+        run: |
+          cargo build --release --manifest-path src-tauri/Cargo.toml
+
+      - name: Package & sign Windows ZIP payload + generate latest.json
         shell: pwsh
         env:
-          RAW_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-        run: |
-          $trimmed = $env:RAW_KEY.Trim()
-          "TAURI_SIGNING_PRIVATE_KEY=$trimmed" >> $env:GITHUB_ENV
-
-      - name: Build Windows installer (.exe) and create GitHub Release
-        uses: tauri-apps/tauri-action@fce9c6108b31ea247710505d3aaaa893ee6768d4 # v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.check-version.outputs.version }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        with:
-          tagName: v${{ needs.check-version.outputs.version }}
-          releaseName: Noctilun v${{ needs.check-version.outputs.version }}
-          releaseBody: 'Автоматический релиз Noctilun v${{ needs.check-version.outputs.version }}.'
-          releaseDraft: false
-          prerelease: false
-          includeUpdaterJson: true
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = "release_stage"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target/release/noctilun.exe" "$stage/noctilun.exe"
+          if (Test-Path "target/release/WebView2Loader.dll") {
+            Copy-Item "target/release/WebView2Loader.dll" "$stage/WebView2Loader.dll"
+          }
+          if (Test-Path "plugins") {
+            Copy-Item -Recurse "plugins" "$stage/plugins"
+          }
+
+          New-Item -ItemType Directory -Force -Path "release_out" | Out-Null
+          $zipName = "noctilun-$env:VERSION-win-x64.zip"
+          $zipPath = "release_out/$zipName"
+          Compress-Archive -Path "$stage/*" -DestinationPath $zipPath -Force
+
+          $keyTrimmed = $env:TAURI_SIGNING_PRIVATE_KEY.Trim()
+          $env:TAURI_SIGNING_PRIVATE_KEY = $keyTrimmed
+          npx --yes @tauri-apps/cli@latest signer sign $zipPath -k $keyTrimmed -p $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+          $sig = (Get-Content "$zipPath.sig" -Raw).Trim()
+          $sha256 = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $pubDate = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+          $ghUrl = "https://github.com/SanoSenpay/Noctilun/releases/download/v$env:VERSION/$zipName"
+
+          $manifest = @{
+            version = $env:VERSION
+            notes = "Автоматический релиз Noctilun v$env:VERSION."
+            pub_date = $pubDate
+            platforms = @{
+              "windows-x86_64-zip" = @{
+                url = $ghUrl
+                signature = $sig
+                sha256 = $sha256
+              }
+            }
+          } | ConvertTo-Json -Depth 5
+
+          Set-Content -Path "release_out/latest.json" -Value $manifest -Encoding UTF8
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.check-version.outputs.version }}
+        shell: pwsh
+        run: |
+          $tag = "v$env:VERSION"
+          if (gh release view $tag 2>$null) {
+            gh release upload $tag release_out/* --clobber
+          } else {
+            gh release create $tag release_out/* --title "Noctilun $tag" --notes "Автоматический релиз Noctilun $tag."
+          }

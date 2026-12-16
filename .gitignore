@@ -1,5 +1,7 @@
 # Rust / Cargo build outputs
 target/
+installer/NoctilunSetup.exe
+installer/gen/
 **/target/
 **/*.rs.bk
 Cargo.lock.backup
@@ -58,4 +60,12 @@ agents/noki/train/checkpoints/
 agents/noki/models/
 __pycache__/
 *.pyc
+
+# Local docs, wiki & scratch previews
+wiki/
+**/.wrangler/
+AGENTS_GUIDE.md
+Noctilun-security-review.md
+nickname-editor-preview.html
+snowexample.html
 

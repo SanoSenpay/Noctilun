@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>Установка Noctilun</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --win-bg-top: light-dark(#f1f3f8, #14161c);
+      --win-bg-bottom: light-dark(#e3e7f0, #0e1016);
+      --win-sheen: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.045));
+
+      --card-bg: light-dark(rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.045));
+      --card-border: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.09));
+      --card-shadow: light-dark(0 4px 20px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(0, 0, 0, 0.25));
+
+      --input-bg: light-dark(rgba(255, 255, 255, 0.72), rgba(12, 14, 19, 0.55));
+      --input-border: light-dark(rgba(15, 23, 42, 0.12), rgba(255, 255, 255, 0.12));
+      --input-border-focus: light-dark(#16181d, #e2e6ee);
+
+      --strip-bg: light-dark(rgba(15, 23, 42, 0.055), rgba(255, 255, 255, 0.055));
+      --strip-border: light-dark(rgba(15, 23, 42, 0.07), rgba(255, 255, 255, 0.07));
+
+      --text-primary: light-dark(#14161b, #f3f5f8);
+      --text-secondary: light-dark(#565e6d, #9ea7b8);
+      --text-muted: light-dark(#6c7484, #7c8596);
+
+      --badge-bg: light-dark(rgba(15, 23, 42, 0.07), rgba(255, 255, 255, 0.09));
+      --badge-border: light-dark(rgba(15, 23, 42, 0.10), rgba(255, 255, 255, 0.12));
+
+      --logo-box-bg: light-dark(#111318, #f1f3f7);
+      --logo-box-shadow: light-dark(0 8px 20px rgba(15, 23, 42, 0.16), 0 8px 20px rgba(0, 0, 0, 0.35));
+
+      --btn-primary-bg: light-dark(#16181d, #f3f5f8);
+      --btn-primary-bg-hover: light-dark(#262932, #ffffff);
+      --btn-primary-fg: light-dark(#ffffff, #12141a);
+      --btn-primary-shadow: light-dark(0 4px 14px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(0, 0, 0, 0.35));
+
+      --btn-secondary-bg: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06));
+      --btn-secondary-bg-hover: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.11));
+      --btn-secondary-border: light-dark(rgba(15, 23, 42, 0.13), rgba(255, 255, 255, 0.13));
+
+      --check-bg: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.06));
+      --check-border: light-dark(rgba(15, 23, 42, 0.22), rgba(255, 255, 255, 0.24));
+      --check-checked-bg: light-dark(#16181d, #f3f5f8);
+      --check-checked-fg: light-dark(#ffffff, #12141a);
+
+      --progress-track: light-dark(rgba(15, 23, 42, 0.10), rgba(255, 255, 255, 0.10));
+      --progress-fill: light-dark(linear-gradient(90deg, #16181d, #4b5563), linear-gradient(90deg, #cbd5e1, #ffffff));
+
+      --success-bg: light-dark(rgba(22, 163, 74, 0.10), rgba(34, 197, 94, 0.11));
+      --success-border: light-dark(rgba(22, 163, 74, 0.26), rgba(34, 197, 94, 0.28));
+      --success-fg: light-dark(#14532d, #dcfce7);
+      --success-sub: light-dark(#166534, #bbf7d0);
+      --success-icon: light-dark(#16a34a, #22c55e);
+
+      --error-bg: light-dark(rgba(220, 38, 38, 0.09), rgba(248, 113, 113, 0.12));
+      --error-border: light-dark(rgba(220, 38, 38, 0.25), rgba(248, 113, 113, 0.30));
+      --error-fg: light-dark(#991b1b, #fecaca);
+
+      --icon-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'/></svg>");
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--win-bg-bottom);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    body.browser-preview {
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(900px 520px at 20% 15%, rgba(255, 255, 255, 0.10), transparent 60%),
+        radial-gradient(700px 460px at 85% 85%, rgba(148, 163, 184, 0.14), transparent 65%),
+        light-dark(#2a2e37, #090b0f);
+    }
+
+    body.browser-preview .shell {
+      width: 580px;
+      height: 470px;
+      border-radius: 16px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
+    }
+
+    .shell {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border: none;
+      background:
+        radial-gradient(520px 260px at 18% 0%, var(--win-sheen), transparent 68%),
+        linear-gradient(155deg, var(--win-bg-top) 0%, var(--win-bg-bottom) 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Minimal frameless drag bar — no traffic lights */
+    .titlebar {
+      height: 36px;
+      padding: 6px 12px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .tb-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tb-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .tb-btn:hover {
+      background: var(--strip-bg);
+      color: var(--text-primary);
+    }
+
+    .tb-btn.close:hover {
+      background: rgba(239, 68, 68, 0.16);
+      color: light-dark(#dc2626, #fca5a5);
+    }
+
+    .tb-btn:focus-visible {
+      outline: 2px solid var(--input-border-focus);
+      outline-offset: 1px;
+    }
+
+    .content {
+      flex: 1;
+      padding: 6px 26px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    /* Hero header */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-main {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      background: var(--logo-box-bg);
+      box-shadow: var(--logo-box-shadow);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      padding: 10px;
+    }
+
+    .logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    /* Logo asset switching follows theme override + OS fallback */
+    .logo-for-light { display: block; }
+    .logo-for-dark { display: none; }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .logo-for-light { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .logo-for-dark { display: block; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .logo-for-light { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .logo-for-dark { display: block; }
+    }
+
+    .hero-text {
+      min-width: 0;
+    }
+
+    .hero-text h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--text-primary);
+    }
+
+    .ver-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .hero-text p {
+      margin: 5px 0 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.38;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Single borderless filled-icon theme button */
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 160ms ease, opacity 160ms ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.08);
+      opacity: 0.85;
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--input-border-focus);
+      outline-offset: 2px;
+      border-radius: 10px;
+    }
+
+    .theme-opt-light { display: grid; place-items: center; }
+    .theme-opt-dark { display: none; }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-dark { display: grid; place-items: center; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-dark { display: grid; place-items: center; }
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .field-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .field-label svg {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .path-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .path-input {
+      flex: 1;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, sans-serif;
+      outline: none;
+      user-select: text;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .path-input:focus {
+      border-color: var(--input-border-focus);
+    }
+
+    .browse-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .browse-btn:hover {
+      background: var(--btn-secondary-bg-hover);
+      color: var(--text-primary);
+      border-color: var(--input-border-focus);
+    }
+
+    .browse-btn:focus-visible {
+      outline: 2px solid var(--input-border-focus);
+      outline-offset: 2px;
+    }
+
+    /* Checkboxes (modern-web-guidance: appearance: none + mask + :focus-visible) */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 2px;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-block-size: 32px;
+      font-size: 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .check-custom {
+      --checkbox-size: 18px;
+      --checkbox-icon-size: 11px;
+
+      appearance: none;
+      display: inline-grid;
+      place-content: center;
+      inline-size: var(--checkbox-size);
+      aspect-ratio: 1;
+      margin: 0;
+      border-radius: 5.5px;
+      border: 1.5px solid var(--check-border);
+      background: var(--check-bg);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .check-custom::before {
+      content: "";
+      inline-size: var(--checkbox-icon-size);
+      aspect-ratio: 1;
+      background-color: var(--check-checked-fg);
+      mask: var(--icon-check) no-repeat center / contain;
+      scale: 0;
+      transition: scale 140ms ease;
+    }
+
+    .check-custom:checked {
+      background: var(--check-checked-bg);
+      border-color: var(--check-checked-bg);
+    }
+
+    .check-custom:checked::before {
+      scale: 1;
+    }
+
+    .check-custom:focus-visible {
+      outline: 2px solid var(--input-border-focus);
+      outline-offset: 2px;
+    }
+
+    .check-custom:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    /* Recessed info strip */
+    .info-strip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--strip-bg);
+      border: 1px solid var(--strip-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      max-height: 54px;
+      overflow-y: auto;
+    }
+
+    .info-strip svg {
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    /* Progress View */
+    .progress-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 6px 2px;
+    }
+
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .progress-msg {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .progress-pct {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--progress-track);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--progress-fill);
+      transition: width 160ms ease;
+    }
+
+    .progress-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .error-banner {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-fg);
+      font-size: 12px;
+      line-height: 1.4;
+      user-select: text;
+    }
+
+    .success-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 11px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      font-size: 13px;
+      color: var(--success-fg);
+      line-height: 1.45;
+    }
+
+    .success-sub {
+      color: var(--success-sub);
+      font-size: 11.5px;
+    }
+
+    /* Footer */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .trust-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid var(--btn-secondary-border);
+      background: var(--btn-secondary-bg);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--btn-secondary-bg-hover);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 22px;
+      border-radius: 10px;
+      border: none;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--btn-primary-shadow);
+      transition: background 140ms ease, transform 120ms ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-primary-bg-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary:focus-visible,
+    .btn-secondary:focus-visible {
+      outline: 2px solid var(--input-border-focus);
+      outline-offset: 2px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="titlebar" data-tauri-drag-region>
+      <div class="tb-controls">
+        <button type="button" class="tb-btn" id="minBtn" aria-label="Свернуть">
+          <svg width="13" height="13" viewBox="0 0 12 12" fill="none">
+            <path d="M2.2 6h7.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="tb-btn close" id="closeBtn" aria-label="Закрыть">
+          <svg width="13" height="13" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero">
+        <div class="hero-main">
+          <div class="logo-badge" aria-hidden="true">
+            <img class="logo-img logo-for-light" src="assets/logo-light.png" alt="" />
+            <img class="logo-img logo-for-dark" src="assets/logo-dark.png" alt="" />
+          </div>
+          <div class="hero-text">
+            <h1>
+              <span>Noctilun</span>
+              <span class="ver-pill" id="versionPill">v0.1.1</span>
+            </h1>
+            <p id="subtitleText">Десктопный ассистент для FunPay с ИИ-агентом и плагинами.</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeToggle"
+          role="switch"
+          aria-checked="false"
+          title="Переключить тему оформления"
+        >
+          <span class="theme-opt-light">
+            <span class="sr-only">Включить тёмную тему</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" fill="currentColor"/>
+              <path d="M12 2.2v2.1M12 19.7v2.1M2.2 12h2.1M19.7 12h2.1M5.07 5.07l1.49 1.49M17.44 17.44l1.49 1.49M18.93 5.07l-1.49 1.49M6.56 17.44l-1.49 1.49" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="theme-opt-dark">
+            <span class="sr-only">Включить светлую тему</span>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path fill="currentColor" d="M20.75 14.12A8.5 8.5 0 0 1 9.88 3.25a.75.75 0 0 0-.96-.93A9.5 9.5 0 1 0 21.68 15.08a.75.75 0 0 0-.93-.96Z"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- View 1: Setup Options -->
+      <div id="setupView" class="card">
+        <div>
+          <label class="field-label" for="installPath">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.9c.7 0 1.35.35 1.73.92l.95 1.43c.28.4.73.65 1.22.65H18.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span>Папка установки</span>
+          </label>
+          <div class="path-row">
+            <input id="installPath" class="path-input" type="text" spellcheck="false" />
+            <button type="button" class="browse-btn" id="browseBtn" aria-label="Выбрать папку" title="Выбрать папку установки">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.9c.7 0 1.35.35 1.73.92l.95 1.43c.28.4.73.65 1.22.65H18.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="options-grid">
+          <label class="check-row">
+            <input class="check-custom" type="checkbox" id="desktopShortcut" checked />
+            <span>Создать ярлык на рабочем столе</span>
+          </label>
+          <label class="check-row">
+            <input class="check-custom" type="checkbox" id="autostartCheck" />
+            <span>Запускать Noctilun вместе с Windows</span>
+          </label>
+        </div>
+
+        <div id="releaseNotesBox" class="info-strip">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.75"/>
+            <path d="M12 11v5.5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+            <circle cx="12" cy="7.7" r="1" fill="currentColor"/>
+          </svg>
+          <span id="releaseNotesText">Автоматическая установка Noctilun.</span>
+        </div>
+
+        <div id="manifestErrorBox" class="error-banner hidden"></div>
+      </div>
+
+      <!-- View 2: Progress -->
+      <div id="progressView" class="card hidden">
+        <div class="progress-section">
+          <div class="progress-head">
+            <span class="progress-msg" id="progressMsg">Подготовка к загрузке...</span>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-sub" id="progressSub">Проверка подписи Ed25519 включена</div>
+        </div>
+        <div id="installErrorBox" class="error-banner hidden"></div>
+      </div>
+
+      <!-- View 3: Done -->
+      <div id="doneView" class="card hidden">
+        <div class="success-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;color:var(--success-icon)">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 12.5l2.8 2.8L16.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <strong>Noctilun успешно установлен!</strong><br/>
+            <span id="doneDetails" class="success-sub"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span class="trust-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.5 19.5 5.5v6c0 4.6-3.1 8.5-7.5 10-4.4-1.5-7.5-5.4-7.5-10v-6L12 2.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            <path d="M9 12.2l2.1 2.1 4-4.2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Ed25519 verified • Cloudflare Edge</span>
+        </span>
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="cancelBtn">Отмена</button>
+          <button type="button" class="btn-primary" id="primaryBtn">Установить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tauri = window.__TAURI__;
+      const isTauri = Boolean(tauri && tauri.core && tauri.event);
+      if (!isTauri) {
+        document.body.classList.add("browser-preview");
+      }
+
+      const listeners = {};
+      const invoke = isTauri
+        ? tauri.core.invoke
+        : async (cmd, args) => {
+            if (cmd === "get_installer_defaults") {
+              return {
+                defaultDir: "C:\\Users\\pc\\AppData\\Local\\Noctilun",
+                latestVersion: "0.1.1",
+                releaseNotes: null,
+                existingInstalled: false,
+                manifestError: null,
+              };
+            }
+            if (cmd === "pick_install_dir") {
+              return (args && args.currentDir) || "C:\\Users\\pc\\AppData\\Local\\Noctilun";
+            }
+            if (cmd === "start_install") {
+              const emitMock = (p) => (listeners["installer://progress"] || []).forEach((cb) => cb({ payload: p }));
+              for (const pct of [15, 40, 70, 88, 100]) {
+                emitMock({
+                  stage: pct < 80 ? "downloading" : pct < 95 ? "verify" : "done",
+                  message: pct < 80 ? "Загрузка Noctilun v0.1.1..." : pct < 95 ? "Проверка подписи Ed25519..." : "Установка завершена!",
+                  percent: pct,
+                  downloadedBytes: Math.round((pct / 100) * 14 * 1024 * 1024),
+                  totalBytes: 14 * 1024 * 1024,
+                  speedBps: 8 * 1024 * 1024,
+                });
+                await new Promise((r) => setTimeout(r, 320));
+              }
+              return {
+                exePath: "C:\\Users\\pc\\AppData\\Local\\Noctilun\\app\\noctilun.exe",
+                version: "0.1.1",
+                installDir: "C:\\Users\\pc\\AppData\\Local\\Noctilun",
+              };
+            }
+            return null;
+          };
+      const listen = isTauri
+        ? tauri.event.listen
+        : (evName, cb) => {
+            (listeners[evName] = listeners[evName] || []).push(cb);
+            return Promise.resolve(() => {});
+          };
+
+      // Theme management following modern-web-guidance two-state pattern
+      const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById("themeToggle");
+      const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedDark() {
+        const content = schemeMeta.content;
+        if (content === "dark") return true;
+        if (content === "light") return false;
+        return systemDarkQuery.matches;
+      }
+
+      function syncThemeState() {
+        const isDark = getRenderedDark();
+        themeToggle.setAttribute("aria-checked", isDark ? "true" : "false");
+        if (isTauri) {
+          invoke("set_window_theme", { dark: isDark }).catch(() => {});
+        }
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const target = getRenderedDark() ? "light" : "dark";
+        const systemScheme = systemDarkQuery.matches ? "dark" : "light";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            schemeMeta.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            schemeMeta.content = target;
+          }
+        } catch (_) {
+          schemeMeta.content = target;
+        }
+        syncThemeState();
+      });
+
+      systemDarkQuery.addEventListener("change", syncThemeState);
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          schemeMeta.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+          syncThemeState();
+        }
+      });
+      syncThemeState();
+
+      // Installer DOM wiring
+      const versionPill = document.getElementById("versionPill");
+      const subtitleText = document.getElementById("subtitleText");
+      const setupView = document.getElementById("setupView");
+      const progressView = document.getElementById("progressView");
+      const doneView = document.getElementById("doneView");
+      const installPathInput = document.getElementById("installPath");
+      const browseBtn = document.getElementById("browseBtn");
+      const desktopShortcut = document.getElementById("desktopShortcut");
+      const autostartCheck = document.getElementById("autostartCheck");
+      const releaseNotesText = document.getElementById("releaseNotesText");
+      const manifestErrorBox = document.getElementById("manifestErrorBox");
+      const progressMsg = document.getElementById("progressMsg");
+      const progressPct = document.getElementById("progressPct");
+      const progressFill = document.getElementById("progressFill");
+      const progressSub = document.getElementById("progressSub");
+      const installErrorBox = document.getElementById("installErrorBox");
+      const doneDetails = document.getElementById("doneDetails");
+      const cancelBtn = document.getElementById("cancelBtn");
+      const primaryBtn = document.getElementById("primaryBtn");
+
+      let state = "setup"; // setup | installing | done | error
+      let installedExePath = null;
+
+      function formatBytes(bytes) {
+        if (!bytes) return "0 МБ";
+        return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
+      }
+
+      document.getElementById("minBtn").addEventListener("click", () => invoke("minimize_installer"));
+      document.getElementById("closeBtn").addEventListener("click", () => invoke("close_installer"));
+      cancelBtn.addEventListener("click", () => invoke("close_installer"));
+
+      browseBtn.addEventListener("click", async () => {
+        try {
+          const picked = await invoke("pick_install_dir", { currentDir: installPathInput.value });
+          if (picked) {
+            installPathInput.value = picked;
+          }
+        } catch (_) {}
+      });
+
+      listen("installer://progress", (ev) => {
+        const p = ev.payload || {};
+        progressMsg.textContent = p.message || "Установка...";
+        progressPct.textContent = (p.percent || 0) + "%";
+        progressFill.style.width = (p.percent || 0) + "%";
+        if (p.totalBytes > 0) {
+          const speed = p.speedBps ? " · " + (p.speedBps / (1024 * 1024)).toFixed(1) + " МБ/с" : "";
+          progressSub.textContent = formatBytes(p.downloadedBytes) + " / " + formatBytes(p.totalBytes) + speed;
+        } else if (p.stage === "verify") {
+          progressSub.textContent = "Проверка Ed25519 подписи пакета...";
+        } else if (p.stage === "extract") {
+          progressSub.textContent = "Атомарная распаковка файлов...";
+        }
+      });
+
+      invoke("get_installer_defaults").then((info) => {
+        installPathInput.value = info.defaultDir || "";
+        if (info.latestVersion) {
+          versionPill.textContent = "v" + info.latestVersion;
+          releaseNotesText.textContent = info.releaseNotes
+            ? info.releaseNotes
+            : "Автоматическая установка Noctilun v" + info.latestVersion + ".";
+        } else {
+          versionPill.textContent = "онлайн";
+          if (info.releaseNotes) {
+            releaseNotesText.textContent = info.releaseNotes;
+          }
+        }
+        if (info.existingInstalled) {
+          subtitleText.textContent = "Обнаружена установленная копия. Будет выполнено обновление.";
+          primaryBtn.textContent = "Обновить";
+        }
+        if (info.manifestError) {
+          manifestErrorBox.textContent = "Не удалось получить манифест: " + info.manifestError;
+          manifestErrorBox.classList.remove("hidden");
+        }
+      });
+
+      primaryBtn.addEventListener("click", async () => {
+        if (state === "done" && installedExePath) {
+          await invoke("launch_noctilun", { exePath: installedExePath });
+          return;
+        }
+        if (state === "installing") return;
+
+        state = "installing";
+        setupView.classList.add("hidden");
+        doneView.classList.add("hidden");
+        progressView.classList.remove("hidden");
+        installErrorBox.classList.add("hidden");
+        primaryBtn.disabled = true;
+        primaryBtn.textContent = "Установка...";
+        cancelBtn.disabled = true;
+
+        try {
+          const res = await invoke("start_install", {
+            installDir: installPathInput.value,
+            createDesktopShortcut: desktopShortcut.checked,
+            enableAutostart: autostartCheck.checked,
+          });
+          state = "done";
+          installedExePath = res.exePath;
+          progressView.classList.add("hidden");
+          doneView.classList.remove("hidden");
+          doneDetails.textContent = "Версия v" + res.version + " установлена в " + res.installDir;
+          primaryBtn.disabled = false;
+          primaryBtn.textContent = "Запустить Noctilun";
+          cancelBtn.disabled = false;
+          cancelBtn.textContent = "Закрыть";
+        } catch (err) {
+          state = "error";
+          installErrorBox.textContent = String(err);
+          installErrorBox.classList.remove("hidden");
+          primaryBtn.disabled = false;
+          primaryBtn.textContent = "Повторить";
+          cancelBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
