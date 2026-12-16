@@ -32,6 +32,7 @@ jobs:
           $tag = "installer-latest"
           if (gh release view $tag 2>$null) {
             gh release upload $tag installer_out/NoctilunSetup.exe --clobber
+            gh release edit $tag --latest=false
           } else {
-            gh release create $tag installer_out/NoctilunSetup.exe --title "Noctilun Static Web Installer" --notes "Статический веб-установщик NoctilunSetup.exe (не меняется при обновлениях приложения для сохранения репутации SmartScreen)."
+            gh release create $tag installer_out/NoctilunSetup.exe --latest=false --title "Noctilun Static Web Installer" --notes "Статический веб-установщик NoctilunSetup.exe (не меняется при обновлениях приложения для сохранения репутации SmartScreen)."
           }

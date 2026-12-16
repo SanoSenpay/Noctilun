@@ -130,6 +130,7 @@ jobs:
           $tag = "v$env:VERSION"
           if (gh release view $tag 2>$null) {
             gh release upload $tag release_out/* --clobber
+            gh release edit $tag --latest
           } else {
-            gh release create $tag release_out/* --title "Noctilun $tag" --notes "Автоматический релиз Noctilun $tag."
+            gh release create $tag release_out/* --latest --title "Noctilun $tag" --notes "Автоматический релиз Noctilun $tag."
           }
